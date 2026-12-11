@@ -1,0 +1,146 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 566" font-family="Segoe UI, Calibri, Arial, sans-serif">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3F3F46"/>
+    </marker>
+    <style>
+      .bandT { font-size: 15px; font-weight: 700; fill: #09090B; }
+      .bandS { font-size: 11px; fill: #52525B; }
+      .tier  { font-size: 9.5px; font-weight: 700; letter-spacing: 1.2px; fill: #FFFFFF; }
+      .subT  { font-size: 12px; font-weight: 700; fill: #18181B; }
+      .ln    { font-size: 11px; fill: #3F3F46; }
+      .mono  { font-family: Consolas, 'Cascadia Mono', monospace; }
+      .pillT { font-size: 9.5px; font-weight: 700; fill: #FFFFFF; letter-spacing: 0.4px; }
+      .arr   { font-size: 10.5px; fill: #27272A; }
+      .chip  { font-family: Consolas, 'Cascadia Mono', monospace; font-size: 10.2px; fill: #1E3A5F; }
+    </style>
+  </defs>
+
+  <!-- ================= BAND 1 : BROWSER ================= -->
+  <rect x="1" y="1" width="918" height="84" rx="9" fill="#FAFAFA" stroke="#A1A1AA" stroke-width="1.2"/>
+  <rect x="1" y="1" width="74" height="18" rx="9" fill="#52525B"/>
+  <rect x="1" y="10" width="74" height="9" fill="#52525B"/>
+  <text x="38" y="14" text-anchor="middle" class="tier">CLIENT</text>
+  <text x="16" y="42" class="bandT">Browser</text>
+  <text x="16" y="59" class="bandS">Desktop 1440px · Mobile 390px</text>
+  <text x="16" y="73" class="bandS">HTTPS only</text>
+
+  <rect x="214" y="12" width="300" height="62" rx="6" fill="#FFFFFF" stroke="#D4D4D8"/>
+  <text x="226" y="31" class="subT">Client Components ("use client")</text>
+  <text x="226" y="48" class="ln">Auth forms · filter bars · dialogs · Recharts</text>
+  <text x="226" y="63" class="ln">Zod validation · Sonner toasts · theme toggle</text>
+
+  <rect x="528" y="12" width="378" height="62" rx="6" fill="#FFFBEB" stroke="#D97706" stroke-width="1.6"/>
+  <text x="540" y="31" class="subT">Cookie jar (set by Next.js BFF)</text>
+  <text x="540" y="48" class="ln mono">impactid_access_token · impactid_refresh_token</text>
+  <text x="540" y="63" class="ln">httpOnly · SameSite=Lax · Secure (prod) — never localStorage</text>
+  <rect x="790" y="20" width="108" height="17" rx="8.5" fill="#D97706"/>
+  <text x="844" y="32" text-anchor="middle" class="pillT">② JWT STORED</text>
+
+  <!-- arrows browser <-> next -->
+  <line x1="300" y1="86" x2="300" y2="128" stroke="#3F3F46" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="310" y="104" class="arr">Page requests + fetch('/api/…')</text>
+  <text x="310" y="118" class="arr">cookies attached automatically</text>
+  <line x1="610" y1="128" x2="610" y2="86" stroke="#3F3F46" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="620" y="104" class="arr">HTML / RSC payload · Set-Cookie: httpOnly</text>
+  <text x="620" y="118" class="arr">(login · register · refresh) · maxAge=0 (logout)</text>
+
+  <!-- ================= BAND 2 : NEXT.JS ================= -->
+  <rect x="1" y="130" width="918" height="128" rx="9" fill="#F4F4F5" stroke="#09090B" stroke-width="1.4"/>
+  <rect x="1" y="130" width="96" height="18" rx="9" fill="#09090B"/>
+  <rect x="1" y="139" width="96" height="9" fill="#09090B"/>
+  <text x="49" y="143" text-anchor="middle" class="tier">FRONTEND</text>
+  <text x="110" y="145"><tspan class="bandT">Next.js 16 App Router</tspan><tspan class="bandS" dx="12">Vercel · React 19 · TypeScript · Tailwind CSS v4 · shadcn/ui v4 · Zod v4</tspan></text>
+
+  <rect x="12" y="158" width="292" height="90" rx="6" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.6"/>
+  <text x="24" y="177" class="subT">proxy.ts + protected layouts</text>
+  <text x="24" y="196" class="ln">No access cookie → redirect /login?next=…</text>
+  <text x="24" y="212" class="ln">(app)/(admin) layouts call GET /users/me</text>
+  <text x="24" y="228" class="ln">Wrong role → /dashboard · suspended → /login</text>
+  <rect x="200" y="166" width="96" height="17" rx="8.5" fill="#E11D48"/>
+  <text x="248" y="178" text-anchor="middle" class="pillT">③a JWT CHECK</text>
+
+  <rect x="314" y="158" width="292" height="90" rx="6" fill="#FFFFFF" stroke="#D4D4D8"/>
+  <text x="326" y="177" class="subT">Server Components (SSR · ISR)</text>
+  <text x="326" y="196" class="ln">Read httpOnly cookie on the server only</text>
+  <text x="326" y="212" class="ln mono">Authorization: Bearer &lt;JWT&gt;</text>
+  <text x="326" y="228" class="ln">ISR: landing, catalogs · SSR: workspaces</text>
+
+  <rect x="616" y="158" width="292" height="90" rx="6" fill="#FFFFFF" stroke="#D97706" stroke-width="1.6"/>
+  <text x="628" y="177" class="subT">BFF Route Handlers</text>
+  <text x="628" y="196" class="ln mono">/api/auth/login · register · refresh</text>
+  <text x="628" y="212" class="ln mono">/api/auth/logout · me · /api/proxy/[...path]</text>
+  <text x="628" y="228" class="ln">Write / clear httpOnly cookies, inject Bearer</text>
+  <rect x="806" y="166" width="94" height="17" rx="8.5" fill="#D97706"/>
+  <text x="853" y="178" text-anchor="middle" class="pillT">SETS COOKIE</text>
+
+  <!-- arrows next <-> nest -->
+  <line x1="300" y1="259" x2="300" y2="301" stroke="#3F3F46" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="310" y="277" class="arr">HTTPS REST JSON · Authorization: Bearer &lt;JWT&gt;</text>
+  <text x="310" y="291" class="arr">Origin allow-listed by CORS_ORIGINS</text>
+  <line x1="610" y1="301" x2="610" y2="259" stroke="#3F3F46" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="620" y="277" class="arr mono">{ success, data, meta? }</text>
+  <text x="620" y="291" class="arr">login → { access_token, refresh_token, expires_in, user }</text>
+
+  <!-- ================= BAND 3 : NESTJS ================= -->
+  <rect x="1" y="303" width="918" height="128" rx="9" fill="#FFF5F7" stroke="#BE123C" stroke-width="1.4"/>
+  <rect x="1" y="303" width="88" height="18" rx="9" fill="#BE123C"/>
+  <rect x="1" y="312" width="88" height="9" fill="#BE123C"/>
+  <text x="45" y="316" text-anchor="middle" class="tier">BACKEND</text>
+  <text x="102" y="318"><tspan class="bandT">NestJS 11 REST API</tspan><tspan class="bandS" dx="12">15 modules · Helmet · Global ValidationPipe · HttpExceptionFilter · Swagger /api/docs</tspan></text>
+
+  <rect x="12" y="331" width="292" height="90" rx="6" fill="#FFFFFF" stroke="#059669" stroke-width="1.8"/>
+  <text x="24" y="350" class="subT">AuthService.signTokens()</text>
+  <text x="24" y="369" class="ln mono">POST /auth/register · /auth/login</text>
+  <text x="24" y="385" class="ln">bcrypt.compare(password, password_hash)</text>
+  <text x="24" y="401" class="ln">Signs access + refresh JWT (BEARER / REFRESH secrets)</text>
+  <rect x="190" y="339" width="106" height="17" rx="8.5" fill="#059669"/>
+  <text x="243" y="351" text-anchor="middle" class="pillT">① JWT CREATED</text>
+
+  <rect x="314" y="331" width="292" height="90" rx="6" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.8"/>
+  <text x="326" y="350" class="subT">JwtStrategy + RolesGuard</text>
+  <text x="326" y="369" class="ln">Verify Bearer signature &amp; expiry</text>
+  <text x="326" y="385" class="ln">User exists &amp; ACTIVE (SUSPENDED → 401)</text>
+  <text x="326" y="401" class="ln mono">@Roles(...) mismatch → 403</text>
+  <rect x="502" y="339" width="96" height="17" rx="8.5" fill="#E11D48"/>
+  <text x="550" y="351" text-anchor="middle" class="pillT">③b JWT CHECK</text>
+
+  <rect x="616" y="331" width="292" height="90" rx="6" fill="#FFFFFF" stroke="#D4D4D8"/>
+  <text x="628" y="350" class="subT">Feature Services (15 modules)</text>
+  <text x="628" y="369" class="ln">Record-ownership checks on mutations (403)</text>
+  <text x="628" y="385" class="ln mono">DataSource.transaction + pessimistic_write</text>
+  <text x="628" y="401" class="ln">Accept · Approve · Revoke = atomic multi-table</text>
+
+  <!-- arrows nest <-> db -->
+  <line x1="300" y1="432" x2="300" y2="470" stroke="#3F3F46" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="310" y="449" class="arr">TypeORM parameterized SQL</text>
+  <text x="310" y="463" class="arr">TCP / SSL</text>
+  <line x1="610" y1="470" x2="610" y2="432" stroke="#3F3F46" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="620" y="449" class="arr">Rows · COMMIT, or full ROLLBACK</text>
+  <text x="620" y="463" class="arr">on any failed write</text>
+
+  <!-- ================= BAND 4 : POSTGRES ================= -->
+  <rect x="1" y="472" width="918" height="92" rx="9" fill="#F0F6FC" stroke="#336791" stroke-width="1.4"/>
+  <rect x="1" y="472" width="92" height="18" rx="9" fill="#336791"/>
+  <rect x="1" y="481" width="92" height="9" fill="#336791"/>
+  <text x="47" y="485" text-anchor="middle" class="tier">DATABASE</text>
+  <text x="106" y="487"><tspan class="bandT">PostgreSQL</tspan><tspan class="bandS" dx="12">Neon / managed · 14 normalized tables · FK · UNIQUE · CHECK · TypeORM migration (synchronize: false)</tspan></text>
+
+  <g>
+    <rect x="12"  y="500" width="120" height="24" rx="4" fill="#FFFFFF" stroke="#9FB7D3"/><text x="72"  y="516" text-anchor="middle" class="chip">users</text>
+    <rect x="140" y="500" width="120" height="24" rx="4" fill="#FFFFFF" stroke="#9FB7D3"/><text x="200" y="516" text-anchor="middle" class="chip">profiles</text>
+    <rect x="268" y="500" width="120" height="24" rx="4" fill="#FFFFFF" stroke="#9FB7D3"/><text x="328" y="516" text-anchor="middle" class="chip">organizations</text>
+    <rect x="396" y="500" width="120" height="24" rx="4" fill="#FFFFFF" stroke="#9FB7D3"/><text x="456" y="516" text-anchor="middle" class="chip">causes</text>
+    <rect x="524" y="500" width="120" height="24" rx="4" fill="#FFFFFF" stroke="#9FB7D3"/><text x="584" y="516" text-anchor="middle" class="chip">skills</text>
+    <rect x="652" y="500" width="120" height="24" rx="4" fill="#FFFFFF" stroke="#9FB7D3"/><text x="712" y="516" text-anchor="middle" class="chip">opportunities</text>
+    <rect x="780" y="500" width="128" height="24" rx="4" fill="#FFFFFF" stroke="#9FB7D3"/><text x="844" y="516" text-anchor="middle" class="chip">opportunity_skills</text>
+
+    <rect x="12"  y="532" width="120" height="24" rx="4" fill="#FFFFFF" stroke="#9FB7D3"/><text x="72"  y="548" text-anchor="middle" class="chip">community_requests</text>
+    <rect x="140" y="532" width="120" height="24" rx="4" fill="#FFFFFF" stroke="#9FB7D3"/><text x="200" y="548" text-anchor="middle" class="chip">applications</text>
+    <rect x="268" y="532" width="120" height="24" rx="4" fill="#FFFFFF" stroke="#9FB7D3"/><text x="328" y="548" text-anchor="middle" class="chip">participations</text>
+    <rect x="396" y="532" width="120" height="24" rx="4" fill="#FFFFFF" stroke="#9FB7D3"/><text x="456" y="548" text-anchor="middle" class="chip">verifications</text>
+    <rect x="524" y="532" width="120" height="24" rx="4" fill="#FFFFFF" stroke="#9FB7D3"/><text x="584" y="548" text-anchor="middle" class="chip">impact_records</text>
+    <rect x="652" y="532" width="120" height="24" rx="4" fill="#FFFFFF" stroke="#9FB7D3"/><text x="712" y="548" text-anchor="middle" class="chip">fraud_flags</text>
+    <rect x="780" y="532" width="128" height="24" rx="4" fill="#FFFFFF" stroke="#9FB7D3"/><text x="844" y="548" text-anchor="middle" class="chip">audit_logs</text>
+  </g>
+</svg>

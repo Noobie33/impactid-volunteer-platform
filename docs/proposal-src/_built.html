@@ -1,0 +1,649 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Group 06 — ImpactID — CSC4161 Final Project Proposal</title>
+<style>
+  @page {
+    size: A4;
+    margin: 8.5mm 10.5mm 10.5mm 10.5mm;
+    @bottom-left  { content: "CSC4161 · Group 06 · ImpactID — Final Project Proposal"; font: 6.8pt "Segoe UI", sans-serif; color: #71717A; vertical-align: top; padding-top: 3mm; }
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 6.8pt "Segoe UI", sans-serif; color: #71717A; vertical-align: top; padding-top: 3mm; }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font-family: Cambria, Georgia, serif; font-size: 7.95pt; line-height: 1.21; color: #18181B; text-align: justify; hyphens: auto; }
+  p { margin: 0 0 1.25mm; }
+  a { color: #0F766E; text-decoration: none; }
+  code, .mono { font-family: Consolas, "Cascadia Mono", monospace; font-size: 0.88em; color: #134E4A; overflow-wrap: anywhere; }
+  b, strong { font-weight: 700; }
+
+  /* ---------- Cover banner ---------- */
+  .banner { border-top: 2.4pt solid #0F766E; border-bottom: 0.6pt solid #D4D4D8; padding: 1.8mm 0 2mm; margin-bottom: 1.8mm; display: flex; justify-content: space-between; align-items: flex-end; }
+  .banner .inst { font: 600 6.8pt "Segoe UI", sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #52525B; }
+  .banner h1 { font: 700 18pt "Segoe UI", sans-serif; margin: .8mm 0 0; letter-spacing: -.01em; color: #09090B; }
+  .banner h1 span { color: #0F766E; }
+  .banner .sub { font: italic 9.2pt Cambria, serif; color: #3F3F46; margin-top: .3mm; }
+  .banner .tag { text-align: right; font: 600 7.2pt "Segoe UI", sans-serif; color: #0F766E; line-height: 1.4; white-space: nowrap; }
+  .banner .tag b { display: block; font-size: 9.8pt; color: #09090B; }
+
+  /* ---------- Headings ---------- */
+  h2 { font: 600 9.8pt "Segoe UI", sans-serif; color: #09090B; margin: 2mm 0 1mm; padding-bottom: .55mm; border-bottom: 0.6pt solid #CBD5D1; break-after: avoid; }
+  h2 .n { color: #0F766E; margin-right: 1.5mm; }
+  h3 { font: 600 7.9pt "Segoe UI", sans-serif; color: #0F4C47; margin: 1.2mm 0 .65mm; break-after: avoid; }
+  .lead-label { font: 600 8pt "Segoe UI", sans-serif; color: #0F4C47; }
+
+  /* ---------- Tables (booktabs-like) ---------- */
+  table { width: 100%; border-collapse: collapse; font-family: Calibri, "Segoe UI", sans-serif; font-size: 6.9pt; line-height: 1.16; table-layout: fixed; text-align: left; margin: .5mm 0 1.3mm; border-top: 1pt solid #0F172A; border-bottom: 1pt solid #0F172A; }
+  thead { display: table-header-group; }
+  th { font-weight: 600; background: #F0FDFA; color: #0F3D39; padding: .55mm 1mm; border-bottom: .6pt solid #0F172A; vertical-align: bottom; }
+  td { padding: .29mm 1mm; border-bottom: .3pt solid #E4E4E7; vertical-align: top; overflow-wrap: anywhere; word-break: break-word; }
+  tr { break-inside: avoid; }
+  table code { font-size: 0.85em; color: #134E4A; overflow-wrap: anywhere; word-break: break-word; }
+  td.grp { font-weight: 600; color: #0F3D39; background: #FAFAFA; border-right: .3pt solid #E4E4E7; overflow-wrap: normal; word-break: normal; }
+  td.m { font-family: Consolas, monospace; font-size: 5.75pt; font-weight: 700; color: #3F3F46; white-space: normal; overflow-wrap: normal; word-break: normal; line-height: 1.15; }
+  td.p { font-family: Consolas, monospace; font-size: 6pt; color: #134E4A; }
+  .new { display: inline-block; font: 700 5.2pt "Segoe UI", sans-serif; color: #fff; background: #0F766E; border-radius: 2pt; padding: .1mm .7mm; vertical-align: .2mm; letter-spacing: .03em; margin-left: .5mm; }
+  .yes { color: #047857; font-weight: 600; }
+  .no  { color: #A1A1AA; }
+
+  /* ---------- Misc blocks ---------- */
+  .meta { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: .4mm 2.8mm; font-size: 8.1pt; margin: 0 0 1.2mm; text-align: left; }
+  .meta .k { font: 600 7.5pt "Segoe UI", sans-serif; color: #52525B; }
+  .callout { border: .6pt solid #99F6E4; background: #F0FDFA; border-radius: 1.4mm; padding: 1.3mm 2mm .9mm; margin: 1mm 0 .5mm; text-align: left; }
+  .callout .small { font-size: 7.35pt; line-height: 1.18; }
+  .callout .ct { font: 700 7.9pt "Segoe UI", sans-serif; color: #0F4C47; margin-bottom: .6mm; }
+  .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 4mm; text-align: left; }
+  .cols2 h4 { font: 600 7.4pt "Segoe UI", sans-serif; color: #0F766E; margin: .3mm 0 .4mm; text-transform: uppercase; letter-spacing: .04em; }
+  ul, ol { margin: 0 0 1.1mm; padding-left: 4mm; }
+  li { margin: 0 0 .22mm; }
+  .tight li { margin-bottom: .2mm; text-align: left; }
+  .small { font-size: 7.55pt; }
+  figure { margin: .9mm 0 1.2mm; break-inside: avoid; }
+  figcaption { font: 7pt "Segoe UI", sans-serif; color: #52525B; text-align: center; margin-top: .8mm; }
+  figcaption b { color: #0F3D39; }
+  .arch svg { width: auto; max-width: 100%; max-height: 103mm; height: auto; display: block; margin: 0 auto; }
+  .jwt { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2mm; margin: .8mm 0 1mm; break-inside: avoid; }
+  .jwt div { border-radius: 1.2mm; padding: .95mm 1.5mm; font-size: 7.1pt; line-height: 1.18; text-align: left; break-inside: avoid; }
+  .jwt .c { background: #ECFDF5; border-left: 2pt solid #059669; }
+  .jwt .s { background: #FFFBEB; border-left: 2pt solid #D97706; }
+  .jwt .k { background: #FFF1F2; border-left: 2pt solid #E11D48; }
+  .jwt b { font-family: "Segoe UI", sans-serif; font-size: 7.25pt; display: block; margin-bottom: .25mm; }
+  .tree { break-inside: avoid; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 2mm; background: #FAFAFA; border: .4pt solid #E4E4E7; border-radius: 1.2mm; padding: 1.1mm 1.8mm; margin: .5mm 0 1.2mm; }
+  .tree pre { margin: 0; font: 5.55pt/1.2 Consolas, monospace; color: #27272A; white-space: pre; }
+  .tree .c { color: #71717A; }
+  .tree .r { color: #0F766E; font-weight: 700; }
+  .forms { columns: 2; column-gap: 4mm; font-size: 7.3pt; line-height: 1.18; margin: 0 0 1.1mm; padding-left: 4.2mm; text-align: left; }
+  .forms li { break-inside: avoid; margin-bottom: .4mm; text-align: left; }
+  .flow { margin: 0 0 .95mm; font-size: 7.45pt; text-align: left; line-height: 1.24; }
+  .flow .t { font: 600 7.75pt "Segoe UI", sans-serif; color: #0F4C47; }
+  .flow .s { font-weight: 700; }
+  .flow .a { color: #0F766E; font-weight: 700; margin: 0 .45mm; }
+  .swatch { display: inline-block; width: 2.3mm; height: 2.3mm; border-radius: .5mm; vertical-align: -.3mm; margin: 0 .45mm 0 .9mm; border: .3pt solid rgba(0,0,0,.15); }
+  .fig-wrap { display: grid; grid-template-columns: 1fr 60mm; gap: 3mm; align-items: start; break-inside: avoid; }
+  .fig-wrap figure { margin-top: .4mm; }
+  .fig-wrap img { width: 100%; border: .4pt solid #D4D4D8; border-radius: 1mm; display: block; }
+  .links { font-size: 7.4pt; line-height: 1.28; text-align: left; margin-bottom: 1.1mm; word-break: break-all; }
+  .links .k { font: 600 7.4pt "Segoe UI", sans-serif; color: #0F4C47; word-break: normal; }
+
+  /* ---------- Appendix ---------- */
+  .appendix { break-before: page; }
+  .appendix h2 { margin-top: 0; }
+  .shot { width: 100%; display: block; border: .4pt solid #D4D4D8; border-radius: 1mm; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4mm 4mm; align-items: start; }
+  .grid2 figure { margin: 0; }
+  .note { font: 7.6pt "Segoe UI", sans-serif; color: #3F3F46; text-align: left; }
+  .proto { border: .6pt solid #99F6E4; background: #F0FDFA; border-radius: 1.4mm; padding: 2mm 2.6mm; }
+  .proto .ct { font: 700 8.2pt "Segoe UI", sans-serif; color: #0F4C47; margin-bottom: 1mm; }
+  .proto ol { font: 7.6pt/1.42 "Segoe UI", sans-serif; padding-left: 4.4mm; margin: 0 0 1.2mm; }
+  .pb { break-before: page; }
+</style>
+</head>
+<body>
+
+<!-- ======================= COVER BANNER ======================= -->
+<div class="banner">
+  <div>
+    <div class="inst">American International University-Bangladesh · Department of Computer Science</div>
+    <h1>Impact<span>ID</span> — Final Project Proposal</h1>
+    <div class="sub">A Verification-Based Volunteer Contribution Tracking and Impact Passport Platform</div>
+  </div>
+  <div class="tag"><b>CSC4161</b>Advanced Programming in Web Technology<br>Group 06 · Section E · Fall 2026–2027</div>
+</div>
+
+<!-- ======================= 3.1 ======================= -->
+<h2><span class="n">3.1</span>Cover details</h2>
+<p style="margin-bottom:1mm"><span class="lead-label">Project title:</span> <b>ImpactID</b> — A Verification-Based Volunteer Contribution Tracking and Impact Passport Platform</p>
+<div class="meta">
+  <span class="k">Group number:</span><span>06 (Section E)</span>
+  <span class="k">Semester:</span><span>Fall 2026–2027</span>
+  <span class="k">Submitted to:</span><span>Sultanul Arifeen Hamim, Lecturer, Department of Computer Science</span>
+  <span class="k">Mid-term repository:</span><span><a href="https://github.com/Noobie33/impactid-volunteer-platform">github.com/Noobie33/impactid-volunteer-platform</a></span>
+</div>
+<table>
+  <thead><tr><th style="width:6%">Class SL</th><th style="width:9%">Student ID</th><th style="width:17%">Name</th><th style="width:5.5%">Section</th><th>Main responsibility (frontend / backend / both)</th></tr></thead>
+  <tbody>
+    <tr><td>11</td><td>23-52918-2</td><td><b>Umme Fahmida Sultana</b></td><td>E</td><td><b>Both</b> — Backend: Auth, Users, Organizations · Frontend: Landing, Login, Register, Profile &amp; Privacy, Organizations</td></tr>
+    <tr><td>5</td><td>23-52359-2</td><td><b>Intisar Jaman Chowdhoury</b></td><td>E</td><td><b>Both</b> — Backend: Opportunities, Community Requests, Applications, Participations · Frontend: Opportunities, Opportunity Detail, Community Requests, My Activities</td></tr>
+    <tr><td>9</td><td>23-52849-2</td><td><b>Shazzad Hossain Setu</b></td><td>E</td><td><b>Both</b> — Backend: DB Schema &amp; Migrations, Verification, Fraud Flags, Audit Logs, Admin · Frontend: Role-Aware Dashboard, Verification Queue, Admin Moderation (Orgs, Users, Fraud Flags, Audit Logs, Revocations)</td></tr>
+    <tr><td>10</td><td>23-52867-2</td><td><b>Emran Ahmed Tanzim</b></td><td>E</td><td><b>Both</b> — Backend: Impact Passport, Public Sharing, Causes, Skills · Frontend: Personal Impact Passport, Public Verification Passport, Admin Causes &amp; Skills Catalogs</td></tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <div class="ct">Continuation of the mid-term project — what already exists, what is new in the backend, and what the frontend adds</div>
+  <p class="small" style="margin-bottom:1.2mm"><b>Carried over (implemented &amp; tested):</b> NestJS 11 + TypeScript + TypeORM + PostgreSQL API with 15 modules and 14 normalized tables (migration <code>1794182400000-CreateImpactIdCoreSchema</code>, <code>synchronize: false</code>); bcrypt + Passport JWT, <code>@Roles()</code> + <code>RolesGuard</code>, <code>SUSPENDED</code> blocking and service-level ownership checks; global <code>ValidationPipe</code> (whitelist, forbidNonWhitelisted, transform) with separate Create/Update DTOs; global <code>HttpExceptionFilter</code> returning <code>{ success: false, statusCode, message, path, timestamp }</code>; <code>pessimistic_write</code> transactions for acceptance, approval and revocation; Swagger at <code>/api/docs</code>, Helmet and a <code>CORS_ORIGINS</code> allow-list.</p>
+  <div class="cols2 small">
+    <div>
+      <h4>New in the backend (final term)</h4>
+      <ol class="tight">
+        <li><b>Session lifecycle:</b> <code>POST /auth/refresh</code>, <code>POST /auth/logout</code>, and the safe <code>user</code> + <code>profile</code> object returned by <code>POST /auth/login</code> (as <code>/auth/register</code> already does) for httpOnly cookie sessions.</li>
+        <li><b><code>GET /verifications</code>:</b> paginated, role-scoped decision history (owners/requesters; admins search <code>APPROVED</code> items to revoke).</li>
+        <li><b>Scoped filters:</b> <code>ownerUserId=me</code> on <code>GET /organizations</code>, <code>requesterId=me</code> on <code>GET /community-requests</code>.</li>
+        <li><b>Global response transform interceptor:</b> one <code>{ success: true, data, meta? }</code> envelope for all 15 modules.</li>
+        <li><b><code>GET /dashboard/summary</code>:</b> role-aware KPI counts and monthly / cause-grouped hour series.</li>
+        <li><b>Deployment &amp; demo seeder:</b> complete <code>src/seeder.ts</code>; extend <code>CORS_ORIGINS</code> to the Vercel origin.</li>
+      </ol>
+    </div>
+    <div>
+      <h4>What the Next.js frontend adds (entirely new)</h4>
+      <ol class="tight">
+        <li><b>14-page responsive Next.js 16 App Router + TypeScript app</b> on the course <i>Next Theme</i> boilerplate (React 19, Tailwind CSS v4, shadcn/ui v4, Zod v4, Lucide).</li>
+        <li><b>Zero mock data:</b> every page reads and writes live data through the NestJS REST API.</li>
+        <li><b>BFF httpOnly-cookie auth &amp; role routing:</b> <code>/api/auth/login|register|refresh|logout|me</code> keep JWTs out of <code>localStorage</code>; <code>proxy.ts</code> + server layouts isolate Volunteer, Organization and Administrator workspaces.</li>
+        <li><b>Full UX states &amp; forms:</b> Zod validation, inline <code>400/401/403/409</code> API errors, skeleton loading, retry error banners and empty states on every data route.</li>
+        <li><b>Bonus:</b> URL-synced search/filter/pagination, Recharts dashboards, dark mode, Sonner toasts, ISR catalogs, live Vercel + managed PostgreSQL deployment.</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= 3.2 ======================= -->
+<h2><span class="n">3.2</span>Problem statement</h2>
+<p>Volunteers, non-profit organizations, and reviewers such as scholarship committees, universities, and employers lack a reliable way to verify community service history. Today, volunteering claims are fragmented across printed NGO certificates, campus attendance spreadsheets, informal chat messages, and self-written CVs or LinkedIn entries—none of which prove who confirmed the work, how many hours were actually approved, or whether a confirmation was later withdrawn. ImpactID solves this gap with a full-stack verification platform where volunteers discover opportunities or community help requests, record completions, receive tamper-evident approvals from authorized organizers or requesters, and share a privacy-controlled public Impact Passport that reviewers can trust without contacting multiple sources.</p>
+
+<!-- ======================= 3.3 ======================= -->
+<h2><span class="n">3.3</span>Objectives</h2>
+<ol>
+  <li><b>End-to-end activity lifecycle:</b> approved organizations publish opportunities and volunteers discover, apply, complete and submit hours via Next.js pages backed by PostgreSQL, with zero duplicate applications or over-capacity acceptances.</li>
+  <li><b>Atomic, source-separated verification:</b> only the authorized activity owner or community requester can approve/reject a completed participation, inside a single ACID transaction, keeping <code>ORGANIZATION_VERIFIED</code>, <code>COMMUNITY_VERIFIED</code> and unverified <code>SELF_REPORTED</code> credits strictly separated.</li>
+  <li><b>Privacy-first public Impact Passport:</b> every volunteer has a private-by-default passport where record-level visibility (<code>PUBLIC</code>/<code>PRIVATE</code>), a sharing toggle and token rotation control a no-login public page whose totals are recalculated only from active, public, verified records.</li>
+  <li><b>Accountable administration &amp; revocation:</b> administrators approve/reject organizations, suspend/reactivate users, triage fraud flags, manage skills/causes, and atomically revoke fraudulent verifications with mandatory reasons recorded in an append-only audit log.</li>
+  <li><b>Production-ready secure full stack:</b> a responsive, accessible 14-page Next.js App Router frontend with httpOnly-cookie authentication, Zod validation, correct SSR/ISR/client boundaries, and live cloud deployment (Vercel + hosted NestJS/PostgreSQL).</li>
+</ol>
+
+<!-- ======================= 3.4 ======================= -->
+<h2><span class="n">3.4</span>Scope</h2>
+<p><span class="lead-label">In scope:</span> public landing and opportunity browsing; Volunteer/Organization registration and login (httpOnly JWT cookies); organization onboarding with admin approval; Opportunity and Community Request CRUD with cause/skill tagging; application accept/reject/withdraw and participation completion; organization and community verification approvals/rejections; personal Impact Passport with self-reported entries, visibility controls and token rotation; public read-only passport verification page; admin console (organization approval, user status, fraud-flag review, verification revocation, audit-log viewer, causes &amp; skills CRUD); URL-synced filters, dashboard charts, dark mode, toasts and live Vercel deployment.</p>
+<p><span class="lead-label">Out of scope:</span> native mobile apps (iOS/Android); monetary donations or payment gateways; real-time chat or social follower graphs; physical QR/GPS attendance hardware; automated medical eligibility checks for blood donation; localization beyond English.</p>
+
+<!-- ======================= 3.5 ======================= -->
+<h2><span class="n">3.5</span>Users and roles</h2>
+<p class="small">Three authenticated roles (<code>VOLUNTEER</code>, <code>ORGANIZATION</code>, <code>ADMINISTRATOR</code>) plus unauthenticated public viewers. A volunteer who posts a community request acts as a <i>Community Requester</i> through ownership of that request (not a fourth role). Public registration permits only <code>VOLUNTEER</code> or <code>ORGANIZATION</code>; administrators are seeded.</p>
+<table>
+  <thead><tr><th style="width:12%">Role</th><th style="width:57%">What they can do in the API</th><th>Pages they can see</th></tr></thead>
+  <tbody>
+    <tr><td><b>Public Viewer</b><br>(unauthenticated)</td><td>Register (<code>POST /auth/register</code>), login (<code>POST /auth/login</code>), browse open opportunities (<code>GET /opportunities</code>, <code>/opportunities/:id</code>) and community requests (<code>GET /community-requests</code>), view causes/skills (<code>GET /causes</code>, <code>/skills</code>), inspect shared passports (<code>GET /public-sharing/passport/:shareToken</code>).</td><td><code>/</code>, <code>/login</code>, <code>/register</code>, <code>/opportunities</code>, <code>/opportunities/[id]</code>, <code>/community-requests</code>, <code>/public/passport/[shareToken]</code></td></tr>
+    <tr><td><b>Volunteer</b><br>(incl. Community Requester by ownership)</td><td>All public endpoints + profile &amp; privacy (<code>GET /users/me</code>, <code>PATCH /users/me/profile</code>); post/edit/delete own community requests; apply/withdraw (<code>POST /applications</code>, <code>PATCH /applications/:id/withdraw</code>); decide offers on own requests (<code>PATCH /applications/:id/decision</code>); submit completion (<code>PATCH /participations/:id/complete</code>); approve/reject completions on own requests (<code>POST /verifications/:participationId/approve|reject</code>); manage Impact Passport &amp; self-reported records, toggle visibility, rotate share token.</td><td>All public pages + <code>/dashboard</code>, <code>/profile</code>, <code>/organizations</code> (browse), <code>/my-activities</code>, <code>/verifications</code> (own community requests), <code>/impact-passport</code></td></tr>
+    <tr><td><b>Organization</b><br>(owner)</td><td>All public endpoints + own profile; create/edit/archive own organizations (<code>POST/PATCH/DELETE /organizations</code>); create/edit/close opportunities once <code>APPROVED</code> (<code>POST/PATCH/DELETE /opportunities</code>); review applications (<code>PATCH /applications/:id/decision</code>); view participations; approve/reject completions (<code>POST /verifications/:participationId/approve|reject</code>) and view verification details.</td><td>All public pages + <code>/dashboard</code>, <code>/profile</code>, <code>/organizations</code>, <code>/my-activities</code> (incoming applications &amp; participations), <code>/verifications</code></td></tr>
+    <tr><td><b>Administrator</b><br>(seeded)</td><td>Approve/reject pending organizations (<code>PATCH /admin/organizations/:id/approve|reject</code>); list users and suspend/reactivate (<code>GET /users</code>, <code>PATCH /admin/users/:id/status</code>); list &amp; review fraud flags (<code>GET/PATCH /admin/fraud-flags</code>); atomically revoke approved verifications (<code>POST /admin/verifications/:id/revoke</code>); read append-only audit logs (<code>GET /admin/audit-logs</code>); full CRUD on causes &amp; skills.</td><td>All public pages + <code>/dashboard</code>, <code>/profile</code>, <code>/organizations</code>, <code>/admin</code> (<code>/organizations</code>, <code>/users</code>, <code>/fraud-flags</code>, <code>/audit-logs</code>, <code>/catalogs</code>)</td></tr>
+  </tbody>
+</table>
+
+<!-- ======================= 3.6 ======================= -->
+<h2><span class="n">3.6</span>System architecture</h2>
+<figure class="arch">
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 566" font-family="Segoe UI, Calibri, Arial, sans-serif">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3F3F46"/>
+    </marker>
+    <style>
+      .bandT { font-size: 15px; font-weight: 700; fill: #09090B; }
+      .bandS { font-size: 11px; fill: #52525B; }
+      .tier  { font-size: 9.5px; font-weight: 700; letter-spacing: 1.2px; fill: #FFFFFF; }
+      .subT  { font-size: 12px; font-weight: 700; fill: #18181B; }
+      .ln    { font-size: 11px; fill: #3F3F46; }
+      .mono  { font-family: Consolas, 'Cascadia Mono', monospace; }
+      .pillT { font-size: 9.5px; font-weight: 700; fill: #FFFFFF; letter-spacing: 0.4px; }
+      .arr   { font-size: 10.5px; fill: #27272A; }
+      .chip  { font-family: Consolas, 'Cascadia Mono', monospace; font-size: 10.2px; fill: #1E3A5F; }
+    </style>
+  </defs>
+
+  <!-- ================= BAND 1 : BROWSER ================= -->
+  <rect x="1" y="1" width="918" height="84" rx="9" fill="#FAFAFA" stroke="#A1A1AA" stroke-width="1.2"/>
+  <rect x="1" y="1" width="74" height="18" rx="9" fill="#52525B"/>
+  <rect x="1" y="10" width="74" height="9" fill="#52525B"/>
+  <text x="38" y="14" text-anchor="middle" class="tier">CLIENT</text>
+  <text x="16" y="42" class="bandT">Browser</text>
+  <text x="16" y="59" class="bandS">Desktop 1440px · Mobile 390px</text>
+  <text x="16" y="73" class="bandS">HTTPS only</text>
+
+  <rect x="214" y="12" width="300" height="62" rx="6" fill="#FFFFFF" stroke="#D4D4D8"/>
+  <text x="226" y="31" class="subT">Client Components ("use client")</text>
+  <text x="226" y="48" class="ln">Auth forms · filter bars · dialogs · Recharts</text>
+  <text x="226" y="63" class="ln">Zod validation · Sonner toasts · theme toggle</text>
+
+  <rect x="528" y="12" width="378" height="62" rx="6" fill="#FFFBEB" stroke="#D97706" stroke-width="1.6"/>
+  <text x="540" y="31" class="subT">Cookie jar (set by Next.js BFF)</text>
+  <text x="540" y="48" class="ln mono">impactid_access_token · impactid_refresh_token</text>
+  <text x="540" y="63" class="ln">httpOnly · SameSite=Lax · Secure (prod) — never localStorage</text>
+  <rect x="790" y="20" width="108" height="17" rx="8.5" fill="#D97706"/>
+  <text x="844" y="32" text-anchor="middle" class="pillT">② JWT STORED</text>
+
+  <!-- arrows browser <-> next -->
+  <line x1="300" y1="86" x2="300" y2="128" stroke="#3F3F46" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="310" y="104" class="arr">Page requests + fetch('/api/…')</text>
+  <text x="310" y="118" class="arr">cookies attached automatically</text>
+  <line x1="610" y1="128" x2="610" y2="86" stroke="#3F3F46" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="620" y="104" class="arr">HTML / RSC payload · Set-Cookie: httpOnly</text>
+  <text x="620" y="118" class="arr">(login · register · refresh) · maxAge=0 (logout)</text>
+
+  <!-- ================= BAND 2 : NEXT.JS ================= -->
+  <rect x="1" y="130" width="918" height="128" rx="9" fill="#F4F4F5" stroke="#09090B" stroke-width="1.4"/>
+  <rect x="1" y="130" width="96" height="18" rx="9" fill="#09090B"/>
+  <rect x="1" y="139" width="96" height="9" fill="#09090B"/>
+  <text x="49" y="143" text-anchor="middle" class="tier">FRONTEND</text>
+  <text x="110" y="145"><tspan class="bandT">Next.js 16 App Router</tspan><tspan class="bandS" dx="12">Vercel · React 19 · TypeScript · Tailwind CSS v4 · shadcn/ui v4 · Zod v4</tspan></text>
+
+  <rect x="12" y="158" width="292" height="90" rx="6" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.6"/>
+  <text x="24" y="177" class="subT">proxy.ts + protected layouts</text>
+  <text x="24" y="196" class="ln">No access cookie → redirect /login?next=…</text>
+  <text x="24" y="212" class="ln">(app)/(admin) layouts call GET /users/me</text>
+  <text x="24" y="228" class="ln">Wrong role → /dashboard · suspended → /login</text>
+  <rect x="200" y="166" width="96" height="17" rx="8.5" fill="#E11D48"/>
+  <text x="248" y="178" text-anchor="middle" class="pillT">③a JWT CHECK</text>
+
+  <rect x="314" y="158" width="292" height="90" rx="6" fill="#FFFFFF" stroke="#D4D4D8"/>
+  <text x="326" y="177" class="subT">Server Components (SSR · ISR)</text>
+  <text x="326" y="196" class="ln">Read httpOnly cookie on the server only</text>
+  <text x="326" y="212" class="ln mono">Authorization: Bearer &lt;JWT&gt;</text>
+  <text x="326" y="228" class="ln">ISR: landing, catalogs · SSR: workspaces</text>
+
+  <rect x="616" y="158" width="292" height="90" rx="6" fill="#FFFFFF" stroke="#D97706" stroke-width="1.6"/>
+  <text x="628" y="177" class="subT">BFF Route Handlers</text>
+  <text x="628" y="196" class="ln mono">/api/auth/login · register · refresh</text>
+  <text x="628" y="212" class="ln mono">/api/auth/logout · me · /api/proxy/[...path]</text>
+  <text x="628" y="228" class="ln">Write / clear httpOnly cookies, inject Bearer</text>
+  <rect x="806" y="166" width="94" height="17" rx="8.5" fill="#D97706"/>
+  <text x="853" y="178" text-anchor="middle" class="pillT">SETS COOKIE</text>
+
+  <!-- arrows next <-> nest -->
+  <line x1="300" y1="259" x2="300" y2="301" stroke="#3F3F46" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="310" y="277" class="arr">HTTPS REST JSON · Authorization: Bearer &lt;JWT&gt;</text>
+  <text x="310" y="291" class="arr">Origin allow-listed by CORS_ORIGINS</text>
+  <line x1="610" y1="301" x2="610" y2="259" stroke="#3F3F46" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="620" y="277" class="arr mono">{ success, data, meta? }</text>
+  <text x="620" y="291" class="arr">login → { access_token, refresh_token, expires_in, user }</text>
+
+  <!-- ================= BAND 3 : NESTJS ================= -->
+  <rect x="1" y="303" width="918" height="128" rx="9" fill="#FFF5F7" stroke="#BE123C" stroke-width="1.4"/>
+  <rect x="1" y="303" width="88" height="18" rx="9" fill="#BE123C"/>
+  <rect x="1" y="312" width="88" height="9" fill="#BE123C"/>
+  <text x="45" y="316" text-anchor="middle" class="tier">BACKEND</text>
+  <text x="102" y="318"><tspan class="bandT">NestJS 11 REST API</tspan><tspan class="bandS" dx="12">15 modules · Helmet · Global ValidationPipe · HttpExceptionFilter · Swagger /api/docs</tspan></text>
+
+  <rect x="12" y="331" width="292" height="90" rx="6" fill="#FFFFFF" stroke="#059669" stroke-width="1.8"/>
+  <text x="24" y="350" class="subT">AuthService.signTokens()</text>
+  <text x="24" y="369" class="ln mono">POST /auth/register · /auth/login</text>
+  <text x="24" y="385" class="ln">bcrypt.compare(password, password_hash)</text>
+  <text x="24" y="401" class="ln">Signs access + refresh JWT (BEARER / REFRESH secrets)</text>
+  <rect x="190" y="339" width="106" height="17" rx="8.5" fill="#059669"/>
+  <text x="243" y="351" text-anchor="middle" class="pillT">① JWT CREATED</text>
+
+  <rect x="314" y="331" width="292" height="90" rx="6" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.8"/>
+  <text x="326" y="350" class="subT">JwtStrategy + RolesGuard</text>
+  <text x="326" y="369" class="ln">Verify Bearer signature &amp; expiry</text>
+  <text x="326" y="385" class="ln">User exists &amp; ACTIVE (SUSPENDED → 401)</text>
+  <text x="326" y="401" class="ln mono">@Roles(...) mismatch → 403</text>
+  <rect x="502" y="339" width="96" height="17" rx="8.5" fill="#E11D48"/>
+  <text x="550" y="351" text-anchor="middle" class="pillT">③b JWT CHECK</text>
+
+  <rect x="616" y="331" width="292" height="90" rx="6" fill="#FFFFFF" stroke="#D4D4D8"/>
+  <text x="628" y="350" class="subT">Feature Services (15 modules)</text>
+  <text x="628" y="369" class="ln">Record-ownership checks on mutations (403)</text>
+  <text x="628" y="385" class="ln mono">DataSource.transaction + pessimistic_write</text>
+  <text x="628" y="401" class="ln">Accept · Approve · Revoke = atomic multi-table</text>
+
+  <!-- arrows nest <-> db -->
+  <line x1="300" y1="432" x2="300" y2="470" stroke="#3F3F46" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="310" y="449" class="arr">TypeORM parameterized SQL</text>
+  <text x="310" y="463" class="arr">TCP / SSL</text>
+  <line x1="610" y1="470" x2="610" y2="432" stroke="#3F3F46" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="620" y="449" class="arr">Rows · COMMIT, or full ROLLBACK</text>
+  <text x="620" y="463" class="arr">on any failed write</text>
+
+  <!-- ================= BAND 4 : POSTGRES ================= -->
+  <rect x="1" y="472" width="918" height="92" rx="9" fill="#F0F6FC" stroke="#336791" stroke-width="1.4"/>
+  <rect x="1" y="472" width="92" height="18" rx="9" fill="#336791"/>
+  <rect x="1" y="481" width="92" height="9" fill="#336791"/>
+  <text x="47" y="485" text-anchor="middle" class="tier">DATABASE</text>
+  <text x="106" y="487"><tspan class="bandT">PostgreSQL</tspan><tspan class="bandS" dx="12">Neon / managed · 14 normalized tables · FK · UNIQUE · CHECK · TypeORM migration (synchronize: false)</tspan></text>
+
+  <g>
+    <rect x="12"  y="500" width="120" height="24" rx="4" fill="#FFFFFF" stroke="#9FB7D3"/><text x="72"  y="516" text-anchor="middle" class="chip">users</text>
+    <rect x="140" y="500" width="120" height="24" rx="4" fill="#FFFFFF" stroke="#9FB7D3"/><text x="200" y="516" text-anchor="middle" class="chip">profiles</text>
+    <rect x="268" y="500" width="120" height="24" rx="4" fill="#FFFFFF" stroke="#9FB7D3"/><text x="328" y="516" text-anchor="middle" class="chip">organizations</text>
+    <rect x="396" y="500" width="120" height="24" rx="4" fill="#FFFFFF" stroke="#9FB7D3"/><text x="456" y="516" text-anchor="middle" class="chip">causes</text>
+    <rect x="524" y="500" width="120" height="24" rx="4" fill="#FFFFFF" stroke="#9FB7D3"/><text x="584" y="516" text-anchor="middle" class="chip">skills</text>
+    <rect x="652" y="500" width="120" height="24" rx="4" fill="#FFFFFF" stroke="#9FB7D3"/><text x="712" y="516" text-anchor="middle" class="chip">opportunities</text>
+    <rect x="780" y="500" width="128" height="24" rx="4" fill="#FFFFFF" stroke="#9FB7D3"/><text x="844" y="516" text-anchor="middle" class="chip">opportunity_skills</text>
+
+    <rect x="12"  y="532" width="120" height="24" rx="4" fill="#FFFFFF" stroke="#9FB7D3"/><text x="72"  y="548" text-anchor="middle" class="chip">community_requests</text>
+    <rect x="140" y="532" width="120" height="24" rx="4" fill="#FFFFFF" stroke="#9FB7D3"/><text x="200" y="548" text-anchor="middle" class="chip">applications</text>
+    <rect x="268" y="532" width="120" height="24" rx="4" fill="#FFFFFF" stroke="#9FB7D3"/><text x="328" y="548" text-anchor="middle" class="chip">participations</text>
+    <rect x="396" y="532" width="120" height="24" rx="4" fill="#FFFFFF" stroke="#9FB7D3"/><text x="456" y="548" text-anchor="middle" class="chip">verifications</text>
+    <rect x="524" y="532" width="120" height="24" rx="4" fill="#FFFFFF" stroke="#9FB7D3"/><text x="584" y="548" text-anchor="middle" class="chip">impact_records</text>
+    <rect x="652" y="532" width="120" height="24" rx="4" fill="#FFFFFF" stroke="#9FB7D3"/><text x="712" y="548" text-anchor="middle" class="chip">fraud_flags</text>
+    <rect x="780" y="532" width="128" height="24" rx="4" fill="#FFFFFF" stroke="#9FB7D3"/><text x="844" y="548" text-anchor="middle" class="chip">audit_logs</text>
+  </g>
+</svg>
+
+  <figcaption><b>Figure 1.</b> ImpactID system architecture — Browser → Next.js App Router (httpOnly-cookie BFF) → NestJS 11 REST API (JWT strategy + Roles guard) → PostgreSQL (14 tables). Badges mark where the JWT is ① created, ② stored and ③ checked.</figcaption>
+</figure>
+<div class="jwt">
+  <div class="c"><b>① Where the JWT is created</b>NestJS <code>AuthService.signTokens()</code> on <code>POST /auth/register</code> and <code>POST /auth/login</code>, after <code>bcrypt.compare</code>; signed with <code>JWT_BEARER_SECRET</code> / <code>JWT_REFRESH_SECRET</code>.</div>
+  <div class="s"><b>② Where it is stored on the frontend</b>Only in <code>httpOnly</code>, <code>SameSite=Lax</code>, <code>Secure</code> (prod) cookies <code>impactid_access_token</code> / <code>impactid_refresh_token</code>, set by Next.js Route Handlers (<code>/api/auth/*</code>, <code>src/lib/auth-server.ts</code> pattern). Never in <code>localStorage</code>; unreadable by client JS.</div>
+  <div class="k"><b>③ Where it is checked</b>(a) Next.js <code>proxy.ts</code> + protected server layouts check cookie presence and fetch <code>/users/me</code> for role gating/redirects. (b) NestJS <code>JwtStrategy</code> validates the Bearer signature/expiry and that the user is <code>ACTIVE</code> (<code>401</code>); <code>RolesGuard</code> enforces <code>@Roles(...)</code> (<code>403</code>); services verify ownership (<code>403</code>).</div>
+</div>
+
+<!-- ======================= 3.7 ======================= -->
+<h2><span class="n">3.7</span>Backend description</h2>
+<h3>(a) Entities and relationships — 14 tables (1:1, several 1:N, and M:N via a junction table)</h3>
+<table>
+  <thead><tr><th style="width:19%">Entity (SQL table)</th><th style="width:47%">Main fields</th><th>Relationships</th></tr></thead>
+  <tbody>
+    <tr><td><b>UserEntity</b> (<code>users</code>)</td><td><code>id</code> (UUID PK), <code>email</code> (unique), <code>password_hash</code>, <code>role</code> (<code>VOLUNTEER|ORGANIZATION|ADMINISTRATOR</code>), <code>status</code> (<code>ACTIVE|SUSPENDED</code>), timestamps</td><td>1:1 <code>profiles</code>; 1:N <code>organizations</code> (owner), <code>community_requests</code>, <code>applications</code>, <code>participations</code>, <code>verifications</code> (verifier), <code>impact_records</code>, <code>audit_logs</code></td></tr>
+    <tr><td><b>ProfileEntity</b> (<code>profiles</code>)</td><td><code>user_id</code> (UUID PK/FK), <code>display_name</code>, <code>bio</code>, <code>sharing_enabled</code> (default <code>false</code>), <code>share_token</code> (UUID unique), <code>updated_at</code></td><td>1:1 <code>users</code> (ON DELETE CASCADE)</td></tr>
+    <tr><td><b>OrganizationEntity</b> (<code>organizations</code>)</td><td><code>id</code>, <code>owner_user_id</code> (FK), <code>name</code>, <code>description</code>, <code>approval_status</code> (<code>PENDING|APPROVED|REJECTED</code>), <code>approved_by</code> (FK), <code>approved_at</code>, <code>deleted_at</code> (soft delete)</td><td>N:1 <code>users</code> (owner &amp; approver); 1:N <code>opportunities</code></td></tr>
+    <tr><td><b>CauseEntity</b> (<code>causes</code>)</td><td><code>id</code>, <code>name</code> (unique), <code>is_active</code>, <code>created_at</code></td><td>1:N <code>opportunities</code>, <code>community_requests</code>, <code>impact_records</code></td></tr>
+    <tr><td><b>SkillEntity</b> (<code>skills</code>)</td><td><code>id</code>, <code>name</code> (unique), <code>is_active</code>, <code>created_at</code></td><td>M:N <code>opportunities</code> via <code>opportunity_skills</code></td></tr>
+    <tr><td><b>OpportunityEntity</b> (<code>opportunities</code>)</td><td><code>id</code>, <code>organization_id</code> (FK), <code>cause_id</code> (FK), <code>title</code>, <code>description</code>, <code>location</code>, <code>starts_at</code>, <code>ends_at</code>, <code>capacity</code> (&gt;0), <code>is_time_based</code>, <code>status</code> (<code>OPEN|CLOSED|CANCELLED</code>), <code>deleted_at</code></td><td>N:1 <code>organizations</code>, N:1 <code>causes</code>, M:N <code>skills</code>, 1:N <code>applications</code></td></tr>
+    <tr><td><code>opportunity_skills</code> (junction)</td><td><code>opportunity_id</code> (PK/FK), <code>skill_id</code> (PK/FK)</td><td>Composite PK joining <code>opportunities</code> ↔ <code>skills</code> (M:N)</td></tr>
+    <tr><td><b>CommunityRequestEntity</b> (<code>community_requests</code>)</td><td><code>id</code>, <code>requester_id</code> (FK), <code>cause_id</code> (FK), <code>title</code>, <code>description</code>, <code>approximate_area</code>, <code>starts_at</code>, <code>ends_at</code>, <code>is_time_based</code>, <code>status</code>, <code>deleted_at</code></td><td>N:1 <code>users</code> (requester), N:1 <code>causes</code>, 1:N <code>applications</code></td></tr>
+    <tr><td><b>ApplicationEntity</b> (<code>applications</code>)</td><td><code>id</code>, <code>volunteer_id</code> (FK), <code>opportunity_id</code> (nullable FK), <code>request_id</code> (nullable FK), <code>status</code> (<code>PENDING|ACCEPTED|REJECTED|WITHDRAWN</code>), <code>applied_at</code></td><td>N:1 <code>users</code>; XOR CHECK — exactly one of opportunity / request; UNIQUE <code>(volunteer_id, opportunity_id)</code> &amp; <code>(volunteer_id, request_id)</code>; 1:0..1 <code>participations</code></td></tr>
+    <tr><td><b>ParticipationEntity</b> (<code>participations</code>)</td><td><code>id</code>, <code>application_id</code> (unique FK), <code>volunteer_id</code> (FK), <code>status</code> (<code>ACCEPTED|PENDING_VERIFICATION|VERIFIED|REJECTED|REVOKED</code>), <code>accepted_at</code>, <code>completion_note</code>, <code>proposed_hours</code>, <code>completed_at</code></td><td>1:1 <code>applications</code>, N:1 <code>users</code>, 1:0..1 <code>verifications</code>, 1:N <code>fraud_flags</code></td></tr>
+    <tr><td><b>VerificationEntity</b> (<code>verifications</code>)</td><td><code>id</code>, <code>participation_id</code> (unique FK), <code>verifier_id</code> (FK), <code>type</code> (<code>ORGANIZATION|COMMUNITY</code>), <code>status</code> (<code>APPROVED|REJECTED|REVOKED</code>), <code>confirmed_hours</code>, <code>reason</code>, <code>decided_at</code></td><td>1:1 <code>participations</code>, N:1 <code>users</code> (verifier), 1:0..1 <code>impact_records</code></td></tr>
+    <tr><td><b>ImpactRecordEntity</b> (<code>impact_records</code>)</td><td><code>id</code>, <code>volunteer_id</code> (FK), <code>verification_id</code> (nullable unique FK), <code>cause_id</code> (FK), <code>source_type</code> (<code>ORGANIZATION_VERIFIED|COMMUNITY_VERIFIED|SELF_REPORTED</code>), <code>title</code>, <code>activity_date</code>, <code>status</code> (<code>ACTIVE|REVOKED</code>), <code>visibility</code> (<code>PUBLIC|PRIVATE</code>, default <code>PRIVATE</code>), <code>self_reported_hours</code>, <code>created_at</code></td><td>N:1 <code>users</code>, 0..1:1 <code>verifications</code> (CHECK enforces verified vs self-reported integrity), N:1 <code>causes</code></td></tr>
+    <tr><td><b>FraudFlagEntity</b> (<code>fraud_flags</code>)</td><td><code>id</code>, <code>participation_id</code> (FK), <code>rule_code</code>, <code>details</code> (jsonb), <code>status</code> (<code>OPEN|DISMISSED|CONFIRMED</code>), <code>reviewed_by</code> (FK), <code>created_at</code>, <code>reviewed_at</code></td><td>N:1 <code>participations</code>, N:1 <code>users</code> (admin reviewer)</td></tr>
+    <tr><td><b>AuditLogEntity</b> (<code>audit_logs</code>)</td><td><code>id</code>, <code>actor_id</code> (FK), <code>action</code>, <code>target_type</code>, <code>target_id</code>, <code>reason</code>, <code>details</code> (jsonb), <code>created_at</code></td><td>N:1 <code>users</code> (append-only; logical target reference)</td></tr>
+  </tbody>
+</table>
+
+<h3>(b) Planned endpoints, grouped by module <span style="font-weight:400;color:#52525B">— verified against <code>src/modules/**/*.controller.ts</code>; <span class="new">NEW</span> = final-term addition. All lists are paginated and every route is documented in Swagger.</span></h3>
+<table>
+  <thead><tr><th style="width:9.5%">Module</th><th style="width:8.5%">Method</th><th style="width:27.5%">Path</th><th>Purpose</th><th style="width:15.5%">Role required</th></tr></thead>
+  <tbody>
+    <tr><td class="grp" rowspan="5">Auth</td><td class="m">POST</td><td class="p">/auth/register</td><td>Register Volunteer or Organization (bcrypt + profile transaction)</td><td>Public</td></tr>
+    <tr><td class="m">POST</td><td class="p">/auth/login</td><td>Authenticate email/password and issue JWT tokens (+ user payload <span class="new">NEW</span>)</td><td>Public</td></tr>
+    <tr><td class="m">GET</td><td class="p">/auth/me</td><td>Return authenticated JWT payload</td><td>Authenticated</td></tr>
+    <tr><td class="m">POST</td><td class="p">/auth/refresh <span class="new">NEW</span></td><td>Rotate / issue a fresh access token using the refresh token</td><td>Public (refresh token)</td></tr>
+    <tr><td class="m">POST</td><td class="p">/auth/logout <span class="new">NEW</span></td><td>End session / invalidate refresh flow</td><td>Authenticated</td></tr>
+    <tr><td class="grp" rowspan="4">Users</td><td class="m">GET</td><td class="p">/users/me</td><td>Fetch logged-in user + profile</td><td>Authenticated</td></tr>
+    <tr><td class="m">PATCH</td><td class="p">/users/me/profile</td><td>Update <code>displayName</code>, <code>bio</code>, <code>sharingEnabled</code></td><td>Authenticated</td></tr>
+    <tr><td class="m">POST</td><td class="p">/users/me/profile/rotate-token</td><td>Rotate profile <code>shareToken</code></td><td>Authenticated</td></tr>
+    <tr><td class="m">GET</td><td class="p">/users, /users/:id</td><td>List users (paginated) / get user by ID</td><td><code>ADMINISTRATOR</code></td></tr>
+    <tr><td class="grp" rowspan="4">Organizations</td><td class="m">GET</td><td class="p">/organizations, /organizations/:id</td><td>Paginated list (filter <code>status</code>, <code>ownerUserId=me</code> <span class="new">NEW</span>) / detail</td><td>Public</td></tr>
+    <tr><td class="m">POST</td><td class="p">/organizations</td><td>Create organization (<code>PENDING</code> status)</td><td><code>ORGANIZATION</code>, <code>ADMINISTRATOR</code></td></tr>
+    <tr><td class="m">PATCH</td><td class="p">/organizations/:id</td><td>Update organization details</td><td>Owner / <code>ADMINISTRATOR</code></td></tr>
+    <tr><td class="m">DELETE</td><td class="p">/organizations/:id</td><td>Soft-delete organization</td><td>Owner / <code>ADMINISTRATOR</code></td></tr>
+    <tr><td class="grp" rowspan="4">Opportunities</td><td class="m">GET</td><td class="p">/opportunities, /opportunities/:id</td><td>Paginated browse/search (<code>search</code>, <code>causeId</code>, <code>skillId</code>, <code>organizationId</code>, <code>date</code>, <code>status</code>) / detail</td><td>Public</td></tr>
+    <tr><td class="m">POST</td><td class="p">/opportunities</td><td>Create opportunity (approved organization only, tags skills)</td><td><code>ORGANIZATION</code>, <code>ADMINISTRATOR</code></td></tr>
+    <tr><td class="m">PATCH</td><td class="p">/opportunities/:id</td><td>Update or close/cancel opportunity (pessimistic lock)</td><td>Owner / <code>ADMINISTRATOR</code></td></tr>
+    <tr><td class="m">DELETE</td><td class="p">/opportunities/:id</td><td>Soft-delete opportunity</td><td>Owner / <code>ADMINISTRATOR</code></td></tr>
+    <tr><td class="grp" rowspan="4">Community Requests</td><td class="m">GET</td><td class="p">/community-requests, /community-requests/:id</td><td>Paginated search (<code>search</code>, <code>causeId</code>, <code>date</code>, <code>status</code>, <code>requesterId=me</code> <span class="new">NEW</span>) / detail</td><td>Public</td></tr>
+    <tr><td class="m">POST</td><td class="p">/community-requests</td><td>Post community help request</td><td><code>VOLUNTEER</code>, <code>ADMINISTRATOR</code></td></tr>
+    <tr><td class="m">PATCH</td><td class="p">/community-requests/:id</td><td>Update / close own request</td><td>Requester / <code>ADMINISTRATOR</code></td></tr>
+    <tr><td class="m">DELETE</td><td class="p">/community-requests/:id</td><td>Soft-delete own request</td><td>Requester / <code>ADMINISTRATOR</code></td></tr>
+    <tr><td class="grp" rowspan="4">Applications</td><td class="m">POST</td><td class="p">/applications</td><td>Apply to an opportunity or offer help on a community request</td><td><code>VOLUNTEER</code>, <code>ADMINISTRATOR</code></td></tr>
+    <tr><td class="m">GET</td><td class="p">/applications/my, /applications, /applications/:id</td><td>Own applications / filter by <code>opportunityId</code>, <code>requestId</code>, <code>status</code></td><td>Authenticated</td></tr>
+    <tr><td class="m">PATCH</td><td class="p">/applications/:id/withdraw</td><td>Withdraw a <code>PENDING</code> application</td><td>Applicant (<code>VOLUNTEER</code>)</td></tr>
+    <tr><td class="m">PATCH</td><td class="p">/applications/:id/decision</td><td>Accept/reject + create Participation (transaction)</td><td>Owner / Requester / <code>ADMINISTRATOR</code></td></tr>
+    <tr><td class="grp" rowspan="2">Participations</td><td class="m">GET</td><td class="p">/participations/my, /participations, /participations/:id</td><td>List own or filtered participations</td><td>Authenticated</td></tr>
+    <tr><td class="m">PATCH</td><td class="p">/participations/:id/complete</td><td>Submit <code>completionNote</code> + <code>proposedHours</code> (<code>ACCEPTED</code> → <code>PENDING_VERIFICATION</code>)</td><td>Assigned <code>VOLUNTEER</code></td></tr>
+    <tr><td class="grp" rowspan="4">Verifications</td><td class="m">GET</td><td class="p">/verifications <span class="new">NEW</span></td><td>Paginated list of verifications scoped to the actor's role</td><td>Authenticated</td></tr>
+    <tr><td class="m">POST</td><td class="p">/verifications/:participationId/approve</td><td>Approve completion + create private ImpactRecord + AuditLog (transaction)</td><td>Owner (<code>ORGANIZATION</code>) / Requester (<code>VOLUNTEER</code>)</td></tr>
+    <tr><td class="m">POST</td><td class="p">/verifications/:participationId/reject</td><td>Reject completion with mandatory <code>reason</code> + AuditLog</td><td>Owner / Requester</td></tr>
+    <tr><td class="m">GET</td><td class="p">/verifications/:id</td><td>Read verification details</td><td>Participant / Owner / <code>ADMINISTRATOR</code></td></tr>
+    <tr><td class="grp" rowspan="5">Impact Passport</td><td class="m">GET</td><td class="p">/impact-passport/me</td><td>Passport summary: hours by source, causes, orgs, skills, timeline</td><td>Authenticated</td></tr>
+    <tr><td class="m">GET</td><td class="p">/impact-passport/records, /records/:id</td><td>Paginated records (<code>sourceType</code>, <code>status</code>, <code>visibility</code>, <code>causeId</code>)</td><td>Authenticated owner</td></tr>
+    <tr><td class="m">POST</td><td class="p">/impact-passport/self-reported</td><td>Add unverified <code>SELF_REPORTED</code> record</td><td><code>VOLUNTEER</code>, <code>ADMINISTRATOR</code></td></tr>
+    <tr><td class="m">PATCH</td><td class="p">/impact-passport/records/:id</td><td>Update visibility (all) or edit content (<code>SELF_REPORTED</code> only)</td><td>Record owner</td></tr>
+    <tr><td class="m">DELETE</td><td class="p">/impact-passport/records/:id</td><td>Delete <code>SELF_REPORTED</code> record</td><td>Record owner</td></tr>
+    <tr><td class="grp" rowspan="4">Public Sharing</td><td class="m">GET</td><td class="p">/public-sharing/passport/:shareToken</td><td>Privacy-filtered public passport (server recalculates public active totals)</td><td>Public (no auth)</td></tr>
+    <tr><td class="m">GET / PATCH</td><td class="p">/public-sharing/settings</td><td>Read / toggle <code>sharingEnabled</code></td><td>Authenticated</td></tr>
+    <tr><td class="m">POST</td><td class="p">/public-sharing/rotate-token</td><td>Rotate <code>shareToken</code> in a transaction (invalidates old URL)</td><td>Authenticated</td></tr>
+    <tr><td class="m">PATCH</td><td class="p">/public-sharing/records/:id/visibility</td><td>Toggle individual record <code>PUBLIC</code> / <code>PRIVATE</code></td><td>Record owner</td></tr>
+    <tr><td class="grp" rowspan="2">Causes &amp; Skills</td><td class="m">GET</td><td class="p">/causes, /causes/:id, /skills, /skills/:id</td><td>Paginated catalog search / detail</td><td>Public</td></tr>
+    <tr><td class="m">POST / PATCH / DELETE</td><td class="p">/causes, /causes/:id, /skills, /skills/:id</td><td>Create, update, delete unused catalog labels</td><td><code>ADMINISTRATOR</code></td></tr>
+    <tr><td class="grp" rowspan="5">Admin, Fraud &amp; Audit</td><td class="m">PATCH</td><td class="p">/admin/organizations/:id/approve|reject</td><td>Approve or reject a pending organization with audit entry (transaction)</td><td><code>ADMINISTRATOR</code></td></tr>
+    <tr><td class="m">PATCH</td><td class="p">/admin/users/:id/status</td><td>Set user <code>ACTIVE</code> or <code>SUSPENDED</code> with audit entry</td><td><code>ADMINISTRATOR</code></td></tr>
+    <tr><td class="m">POST</td><td class="p">/admin/verifications/:id/revoke</td><td>Atomically revoke approved verification + participation + impact record</td><td><code>ADMINISTRATOR</code></td></tr>
+    <tr><td class="m">GET / PATCH</td><td class="p">/admin/fraud-flags, /admin/fraud-flags/:id</td><td>Paginated list, detail, review <code>OPEN</code> → <code>DISMISSED|CONFIRMED</code></td><td><code>ADMINISTRATOR</code></td></tr>
+    <tr><td class="m">GET</td><td class="p">/admin/audit-logs</td><td>Paginated, read-only, append-only audit trail</td><td><code>ADMINISTRATOR</code></td></tr>
+    <tr><td class="grp">Dashboard</td><td class="m">GET</td><td class="p">/dashboard/summary <span class="new">NEW</span></td><td>Role-scoped KPI metrics and chart series</td><td>Authenticated</td></tr>
+  </tbody>
+</table>
+
+<h3>(c) Transaction scenarios (multi-table, rollback on failure)</h3>
+<ol class="small">
+  <li><b>Primary — Verification approval (<code>POST /verifications/:participationId/approve</code>):</b> one TypeORM transaction (<code>db.transaction</code>) with a <code>pessimistic_write</code> lock on <code>participations</code>. It (1) validates ownership, no self-verification, timeline overlap and maximum allowable hours; (2) inserts a <code>verifications</code> row (<code>APPROVED</code>); (3) sets <code>participations.status</code> → <code>VERIFIED</code>; (4) inserts one private <code>impact_records</code> row (<code>visibility: PRIVATE</code>, <code>status: ACTIVE</code>); (5) appends an <code>audit_logs</code> entry (<code>VERIFICATION_APPROVED</code>). If any write fails (e.g. audit insert failure or a concurrent approval conflict), PostgreSQL rolls back all four changes, so no orphan verification or partial credit can exist.</li>
+  <li><b>Secondary — Admin credit revocation (<code>POST /admin/verifications/:id/revoke</code>):</b> locks <code>verifications</code> (<code>pessimistic_write</code>), sets <code>verifications</code>, <code>participations</code> and <code>impact_records</code> status to <code>REVOKED</code> (checking <code>affected === 1</code> on each) and appends <code>VERIFICATION_REVOKED</code> with the mandatory reason to <code>audit_logs</code>; any mismatch triggers a full rollback.</li>
+  <li><b>Tertiary — Application acceptance (<code>PATCH /applications/:id/decision</code>):</b> locks <code>applications</code> and <code>opportunities</code>, enforces capacity (<code>acceptedCount &lt; opp.capacity</code>), sets <code>applications.status = ACCEPTED</code> and creates the linked <code>participations</code> row atomically.</li>
+</ol>
+<p class="small"><span class="lead-label">(d) Backend bonus features:</span> executable TypeORM migrations (<code>CreateImpactIdCoreSchema1794182400000</code> with rollback) — schema management; append-only <code>audit_logs</code> — every verification and admin action; custom decorators <code>@Roles</code>, <code>@CurrentUser</code>, <code>@ActorId</code> — controllers; advanced pessimistic-lock <code>QueryRunner</code> / <code>DataSource.transaction</code> concurrency control, verified with PostgreSQL race-condition Jest tests — acceptance, approval, revocation; global <code>ResponseTransformInterceptor</code> <span class="new">NEW</span> + existing <code>HttpExceptionFilter</code> + Swagger OpenAPI (<code>/api/docs</code>) — all modules.</p>
+
+<!-- ======================= 3.8 ======================= -->
+<h2><span class="n">3.8</span>Frontend description</h2>
+<h3>(a) Page list — 14 distinct pages (requirement: at least 10, including login, register, dashboard and each role's main pages)</h3>
+<table>
+  <thead><tr><th style="width:2.4%">#</th><th style="width:9.8%">Page</th><th style="width:15.2%">Route</th><th style="width:8.6%">Role</th><th style="width:9.5%">Server or client</th><th style="width:20.5%">Main components</th><th>API endpoints called</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td><b>Landing</b></td><td><code>/</code></td><td>Public</td><td>Server (ISR)</td><td>HeroBanner, TrustPillars, FeaturedOpportunities, PublicPassportLookup</td><td><code>GET /opportunities?status=OPEN&amp;limit=6</code>, <code>GET /causes</code></td></tr>
+    <tr><td>2</td><td><b>Login</b></td><td><code>/login</code></td><td>Public</td><td>Client</td><td>AuthSplitLayout, LoginForm, InlineApiAlert</td><td><code>POST /api/auth/login</code> → <code>POST /auth/login</code></td></tr>
+    <tr><td>3</td><td><b>Register</b></td><td><code>/register</code></td><td>Public</td><td>Client</td><td>AuthSplitLayout, RegisterForm, RoleToggleCards</td><td><code>POST /api/auth/register</code> → <code>POST /auth/register</code></td></tr>
+    <tr><td>4</td><td><b>Dashboard</b></td><td><code>/dashboard</code></td><td>All authenticated (role-aware)</td><td>Server shell + client charts</td><td>AppShell, KpiStatGrid, ImpactHoursChart, CauseBreakdownChart, RecentActivityFeed</td><td><code>GET /users/me</code>, <code>GET /dashboard/summary</code>, <code>GET /impact-passport/me</code>, <code>GET /participations/my</code></td></tr>
+    <tr><td>5</td><td><b>Profile &amp; Privacy</b></td><td><code>/profile</code></td><td>Authenticated</td><td>Server shell + client forms</td><td>ProfileEditForm, PublicSharingCard, ShareTokenRotator, CopyShareLink</td><td><code>GET /users/me</code>, <code>PATCH /users/me/profile</code>, <code>GET/PATCH /public-sharing/settings</code>, <code>POST /public-sharing/rotate-token</code></td></tr>
+    <tr><td>6</td><td><b>Organizations</b></td><td><code>/organizations</code></td><td>Authenticated / Org / Admin</td><td>Server + client modals</td><td>OrganizationCardGrid, ApprovalStatusBadge, CreateEditOrgDialog, PaginationBar</td><td><code>GET /organizations</code>, <code>POST /organizations</code>, <code>PATCH/DELETE /organizations/:id</code></td></tr>
+    <tr><td>7</td><td><b>Opportunities</b></td><td><code>/opportunities</code></td><td>Public / all</td><td>Server (SSR URL params) + client filter bar</td><td>OpportunityFilterBar, CauseSkillSelect, OpportunityCardGrid, CreateOpportunityDialog, EmptyState, PaginationBar</td><td><code>GET /opportunities</code>, <code>GET /causes</code>, <code>GET /skills</code>, <code>POST /opportunities</code></td></tr>
+    <tr><td>8</td><td><b>Opportunity Detail</b></td><td><code>/opportunities/[id]</code></td><td>Public / all</td><td>Server (SSR) + client action panels</td><td>OpportunityHero, ScheduleCapacityCard, SkillTagList, ApplyButton, OwnerEditModal, ApplicantListDrawer</td><td><code>GET /opportunities/:id</code>, <code>PATCH/DELETE /opportunities/:id</code>, <code>POST /applications</code>, <code>GET /applications?opportunityId=:id</code></td></tr>
+    <tr><td>9</td><td><b>Community Requests</b></td><td><code>/community-requests</code></td><td>Public / Volunteer</td><td>Server (SSR URL params) + client modals</td><td>RequestFilterBar, RequestCardList, CreateRequestDialog, OfferHelpButton, EmptyState</td><td><code>GET /community-requests</code>, <code>POST /community-requests</code>, <code>PATCH/DELETE /community-requests/:id</code>, <code>POST /applications</code></td></tr>
+    <tr><td>10</td><td><b>My Activities</b></td><td><code>/my-activities</code></td><td>Volunteer / Org / Requester</td><td>Server + client tabs &amp; modals</td><td>ActivityTabs (Applications / Participations / Incoming Reviews), DecisionButtons, WithdrawButton, SubmitCompletionModal</td><td><code>GET /applications/my</code>, <code>GET /applications</code>, <code>PATCH /applications/:id/withdraw</code>, <code>PATCH /applications/:id/decision</code>, <code>GET /participations/my</code>, <code>GET /participations</code>, <code>PATCH /participations/:id/complete</code></td></tr>
+    <tr><td>11</td><td><b>Verification Queue</b></td><td><code>/verifications</code></td><td>Org owner / Community requester</td><td>Server + client review drawer</td><td>PendingVerificationTable, CompletionDetailDrawer, ApproveHoursDialog, RejectReasonDialog, VerificationHistoryTab</td><td><code>GET /participations?status=PENDING_VERIFICATION</code>, <code>GET /verifications</code>, <code>POST /verifications/:participationId/approve</code>, <code>…/reject</code></td></tr>
+    <tr><td>12</td><td><b>Impact Passport</b></td><td><code>/impact-passport</code></td><td>Volunteer</td><td>Server + client controls</td><td>PassportSummaryHeader, HoursBySourceCards, RecordFilterTabs, RecordVisibilitySwitch, SelfReportedModal, TimelineList</td><td><code>GET /impact-passport/me</code>, <code>GET /impact-passport/records</code>, <code>POST /impact-passport/self-reported</code>, <code>PATCH/DELETE /impact-passport/records/:id</code>, <code>PATCH /public-sharing/records/:id/visibility</code></td></tr>
+    <tr><td>13</td><td><b>Public Passport</b></td><td><code>/public/passport/[shareToken]</code></td><td>Public (no auth)</td><td>Server (dynamic SSR)</td><td>VerifiedHeaderBadge, PublicSummaryMetrics, VerifiedTimelineCard, RevokedNoticeBanner, DisabledShareState</td><td><code>GET /public-sharing/passport/:shareToken</code></td></tr>
+    <tr><td>14</td><td><b>Admin Console</b></td><td><code>/admin/*</code> (overview, organizations, users, fraud-flags, audit-logs, catalogs)</td><td>Administrator</td><td>Server + client moderation tables</td><td>AdminSidebar, OrgApprovalTable, UserStatusTable, FraudFlagReviewDrawer, RevokeCreditDialog, AuditLogTable, CatalogCrudTable</td><td><code>GET /organizations?status=PENDING</code>, <code>PATCH /admin/organizations/:id/approve|reject</code>, <code>GET /users</code>, <code>PATCH /admin/users/:id/status</code>, <code>GET/PATCH /admin/fraud-flags</code>, <code>GET /verifications</code>, <code>POST /admin/verifications/:id/revoke</code>, <code>GET /admin/audit-logs</code>, CRUD <code>/causes</code> &amp; <code>/skills</code></td></tr>
+  </tbody>
+</table>
+
+<h3>(b) Folder structure — <code>src/app/</code> on the course <i>Next Theme</i> boilerplate (Next.js 16.4.6, Tailwind v4, shadcn/ui v4; practice pages removed)</h3>
+<div class="tree">
+<pre><span class="r">src/</span>
+├── <span class="r">app/</span>
+│   ├── layout.tsx     <span class="c"># Geist, Theme, Toaster</span>
+│   ├── globals.css    <span class="c"># Tailwind v4 + OKLCH tokens</span>
+│   ├── not-found.tsx  <span class="c"># global 404</span>
+│   ├── error.tsx      <span class="c"># error boundary + retry</span>
+│   ├── <span class="r">api/</span>
+│   │   ├── auth/
+│   │   │   ├── login/route.ts    <span class="c"># set cookies</span>
+│   │   │   ├── register/route.ts <span class="c"># set cookies</span>
+│   │   │   ├── logout/route.ts   <span class="c"># clear cookies</span>
+│   │   │   ├── refresh/route.ts  <span class="c"># rotate access</span>
+│   │   │   └── me/route.ts       <span class="c"># session user</span>
+│   │   └── proxy/[...path]/route.ts <span class="c"># + Bearer</span>
+│   ├── <span class="r">(public)/</span>
+│   │   ├── layout.tsx       <span class="c"># navbar + footer</span>
+│   │   ├── page.tsx         <span class="c"># Landing — /</span></pre>
+<pre>│   │   ├── opportunities/
+│   │   │   ├── page.tsx      <span class="c"># URL-synced SSR</span>
+│   │   │   ├── loading.tsx   <span class="c"># skeleton</span>
+│   │   │   └── [id]/page.tsx <span class="c"># detail</span>
+│   │   ├── community-requests/page.tsx
+│   │   └── public/passport/[shareToken]/page.tsx
+│   ├── <span class="r">(auth)/</span>
+│   │   ├── login/page.tsx     <span class="c"># /login</span>
+│   │   └── register/page.tsx  <span class="c"># /register</span>
+│   ├── <span class="r">(app)/</span>
+│   │   ├── layout.tsx  <span class="c"># AppShell: cookie check,</span>
+│   │   │               <span class="c">#   role sidebar → /login</span>
+│   │   ├── dashboard/page.tsx
+│   │   ├── profile/page.tsx
+│   │   ├── organizations/page.tsx
+│   │   ├── my-activities/page.tsx
+│   │   ├── verifications/page.tsx
+│   │   └── impact-passport/page.tsx</pre>
+<pre>│   └── <span class="r">(admin)/admin/</span>
+│       ├── layout.tsx  <span class="c"># ADMIN only, else → /dashboard</span>
+│       ├── page.tsx               <span class="c"># overview</span>
+│       ├── organizations/page.tsx <span class="c"># approvals</span>
+│       ├── users/page.tsx         <span class="c"># user status</span>
+│       ├── fraud-flags/page.tsx   <span class="c"># fraud + revoke</span>
+│       ├── audit-logs/page.tsx    <span class="c"># audit trail</span>
+│       └── catalogs/page.tsx      <span class="c"># causes/skills</span>
+├── <span class="r">components/</span>
+│   ├── ui/       <span class="c"># shadcn/ui v4 primitives</span>
+│   ├── layout/   <span class="c"># Navbar, Sidebar, EmptyState</span>
+│   └── features/ <span class="c"># auth, passport, admin …</span>
+├── <span class="r">lib/</span>
+│   ├── auth-server.ts <span class="c"># httpOnly cookie helpers</span>
+│   ├── api-server.ts  <span class="c"># server fetch + Bearer</span>
+│   ├── api-client.ts  <span class="c"># maps 400/401/403/409</span>
+│   └── schemas/       <span class="c"># Zod v4 ↔ NestJS DTOs</span>
+└── <span class="r">proxy.ts</span>           <span class="c"># route protection</span></pre>
+</div>
+
+<h3>(c) Forms — Zod v4 rules mirror the NestJS <code>class-validator</code> DTOs; API errors (<code>400</code>, <code>401</code>, <code>403</code>, <code>409</code>) are shown as field/form alerts</h3>
+<ol class="forms">
+  <li><b>Login</b> (<code>/login</code>): <code>email</code> required, valid email; <code>password</code> required, non-empty. Handles <code>401</code>/<code>404</code> invalid credentials and <code>403</code> suspended account.</li>
+  <li><b>Register</b> (<code>/register</code>): <code>displayName</code> min 3; <code>email</code> valid; <code>password</code> min 8; <code>role</code> <code>VOLUNTEER</code> | <code>ORGANIZATION</code> (radio cards). Handles <code>409</code> duplicate email.</li>
+  <li><b>Profile &amp; Privacy</b> (<code>/profile</code>): <code>displayName</code> 3–150; <code>bio</code> optional, max 500; <code>sharingEnabled</code> boolean.</li>
+  <li><b>Create/Edit Organization</b> (<code>/organizations</code>): <code>name</code> 3–200; <code>description</code> min 10.</li>
+  <li><b>Create/Edit Opportunity</b> (<code>/opportunities</code>): <code>organizationId</code> UUID (must be <code>APPROVED</code>); <code>causeId</code> UUID; <code>title</code> 3–200; <code>description</code> min 10; <code>location</code> optional, max 200; <code>startsAt</code> ISO datetime, not back-dated; <code>endsAt</code> strictly after <code>startsAt</code>; <code>capacity</code> integer ≥ 1; <code>isTimeBased</code> boolean; <code>skillIds</code> optional UUID array.</li>
+  <li><b>Create/Edit Community Request</b> (<code>/community-requests</code>): <code>causeId</code> UUID; <code>title</code> 3–200; <code>description</code> min 10; <code>approximateArea</code> required, max 200 (privacy-safe area only); <code>startsAt</code>, <code>endsAt</code> (<code>endsAt &gt; startsAt</code>); <code>isTimeBased</code> boolean.</li>
+  <li><b>Submit Completion</b> (<code>/my-activities</code>): <code>completionNote</code> 5–1000; <code>proposedHours</code> required ≥ 0.25 and ≤ activity duration for time-based activities, omitted otherwise.</li>
+  <li><b>Approve / Reject Verification</b> (<code>/verifications</code>): approve — <code>confirmedHours</code> optional ≥ 0, max 2 decimals, capped at eligible overlap; reject — <code>reason</code> required non-blank (<code>/\S/</code>), max 2000.</li>
+  <li><b>Add/Edit Self-Reported Record</b> (<code>/impact-passport</code>): <code>title</code> 3–200; <code>activityDate</code> YYYY-MM-DD; <code>causeId</code> optional UUID; <code>selfReportedHours</code> optional ≥ 0.25; <code>visibility</code> <code>PRIVATE</code> (default) | <code>PUBLIC</code>.</li>
+  <li><b>Admin forms</b> (<code>/admin/*</code>): revoke — <code>reason</code> required non-blank, max 2000; org approve/reject — <code>reason</code> optional non-blank; user status <code>ACTIVE</code>/<code>SUSPENDED</code>; fraud review <code>DISMISSED</code>/<code>CONFIRMED</code>; cause/skill <code>name</code> 2–100.</li>
+</ol>
+
+<p class="small"><span class="lead-label">(d) Authentication on the frontend.</span> <b>Login/Register:</b> the client form posts to the BFF Route Handler (<code>/api/auth/login</code> or <code>/api/auth/register</code>), which calls NestJS, receives <code>{ access_token, refresh_token, expires_in, user }</code>, sets <code>impactid_access_token</code> and <code>impactid_refresh_token</code> as <code>httpOnly</code>, <code>SameSite=Lax</code>, <code>Secure</code> (prod) cookies, and redirects to <code>/dashboard</code> (or <code>/admin</code> for administrators). <b>Protected pages:</b> <code>proxy.ts</code> inspects the access cookie on every <code>(app)</code>/<code>(admin)</code> request and redirects to <code>/login?next=&lt;path&gt;</code> when missing; <code>(app)/layout.tsx</code> and <code>(admin)/layout.tsx</code> validate the live session with <code>GET /users/me</code>, so suspended or wrong-role users are blocked server-side (403 fallback or redirect to <code>/dashboard</code>). <b>Logout:</b> Sign Out calls <code>POST /api/auth/logout</code>, which clears both cookies (<code>maxAge: 0</code>), then <code>router.replace('/login')</code> and <code>router.refresh()</code>.</p>
+<p class="small"><span class="lead-label">(e) Rendering choices.</span> <b>ISR (<code>revalidate</code>):</b> Landing (<code>/</code>) and public causes/skills catalog data — fast, SEO-friendly first paint with low database load. <b>Dynamic SSR</b> (<code>force-dynamic</code> / <code>&lt;Suspense&gt;</code>): <code>/opportunities</code>, <code>/opportunities/[id]</code>, <code>/community-requests</code>, <code>/public/passport/[shareToken]</code> and authenticated shells (<code>/dashboard</code>, <code>/impact-passport</code>, <code>/verifications</code>, <code>/admin/*</code>) — real-time verification states, URL search params, private cookie auth and no stale public totals. <b>Client Components (<code>"use client"</code>)</b> only for interactive leaves: auth forms, filter toolbars, modal dialogs (create opportunity, submit completion, approve/reject, revoke), Recharts charts, visibility switches, share-token copy/rotate, dark-mode toggle and toasts. Every data route ships <code>loading.tsx</code> skeletons, error boundaries with retry, and empty states.</p>
+<p class="small"><span class="lead-label">(f) Frontend bonus features.</span> (1) <b>URL-synced search, filter &amp; pagination</b> — <code>/opportunities?search=river&amp;causeId=…&amp;skillId=…&amp;page=2</code>, <code>/community-requests?search=…&amp;page=1</code>; (2) <b>Dashboard charts</b> — Recharts (shadcn/ui charts) for verified hours by source and contributions by cause on <code>/dashboard</code>; (3) <b>Dark mode</b> — <i>Next Theme</i> OKLCH light/dark variables with a user toggle; (4) <b>Toast notifications</b> — Sonner feedback on apply, accept, verify, revoke, visibility toggle and token rotation; (5) <b>ISR + live cloud deployment</b> — revalidated public catalog pages and a production demo on Vercel connected to the hosted NestJS API + Neon PostgreSQL.</p>
+
+<!-- ======================= 3.9 ======================= -->
+<h2><span class="n">3.9</span>Figma design</h2>
+<div class="links">
+  <span class="k">Figma file SS:</span> Figure 2 (thumbnail below; full size in Appendix A, Figure A1) · <span class="k">File URL:</span> <a href="https://www.figma.com/design/YSnhBACboeo0z3jzmkmlSs/ImpactID-%E2%80%94-Final-Project-UI-Design">https://www.figma.com/design/YSnhBACboeo0z3jzmkmlSs/ImpactID-%E2%80%94-Final-Project-UI-Design</a><br>
+  <span class="k">Prototype link</span> (main flow, 114 wired interactions): <a href="https://www.figma.com/proto/YSnhBACboeo0z3jzmkmlSs/ImpactID-%E2%80%94-Final-Project-UI-Design?node-id=5-144&amp;starting-point-node-id=5%3A144">https://www.figma.com/proto/YSnhBACboeo0z3jzmkmlSs/ImpactID-%E2%80%94-Final-Project-UI-Design?node-id=5-144&amp;starting-point-node-id=5%3A144</a><br>
+  <span class="k">Sharing:</span> “Anyone with the link can view”.
+</div>
+<div class="fig-wrap">
+  <div>
+    <table style="margin-top:0">
+      <thead><tr><th style="width:18%">Screen</th><th style="width:31%">Route</th><th style="width:12%">Desktop (1440px)</th><th style="width:12%">Mobile (390px)</th><th>Error / empty state</th></tr></thead>
+      <tbody>
+        <tr><td>Landing</td><td><code>/</code></td><td class="yes">Yes</td><td class="no">No</td><td class="no">No</td></tr>
+        <tr><td>Login</td><td><code>/login</code></td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes (form error: Zod + 401/403)</td></tr>
+        <tr><td>Register</td><td><code>/register</code></td><td class="yes">Yes</td><td class="no">No</td><td class="no">No</td></tr>
+        <tr><td>Dashboard</td><td><code>/dashboard</code></td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">No</td></tr>
+        <tr><td>Profile &amp; Privacy</td><td><code>/profile</code></td><td class="yes">Yes</td><td class="no">No</td><td class="no">No</td></tr>
+        <tr><td>Organizations</td><td><code>/organizations</code></td><td class="yes">Yes</td><td class="no">No</td><td class="no">No</td></tr>
+        <tr><td>Opportunities</td><td><code>/opportunities</code></td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes (empty list w/ active filters)</td></tr>
+        <tr><td>Opportunity Detail</td><td><code>/opportunities/[id]</code></td><td class="yes">Yes</td><td class="no">No</td><td class="no">No</td></tr>
+        <tr><td>Community Requests</td><td><code>/community-requests</code></td><td class="yes">Yes</td><td class="no">No</td><td class="no">No</td></tr>
+        <tr><td>My Activities</td><td><code>/my-activities</code></td><td class="yes">Yes</td><td class="no">No</td><td class="no">No</td></tr>
+        <tr><td>Verification Queue</td><td><code>/verifications</code></td><td class="yes">Yes</td><td class="no">No</td><td class="no">No</td></tr>
+        <tr><td>Impact Passport</td><td><code>/impact-passport</code></td><td class="yes">Yes</td><td class="no">No</td><td class="no">No</td></tr>
+        <tr><td>Public Passport</td><td><code>/public/passport/[shareToken]</code></td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">No</td></tr>
+        <tr><td>Admin Console</td><td><code>/admin</code></td><td class="yes">Yes</td><td class="no">No</td><td class="no">No</td></tr>
+        <tr><td>Style Guide</td><td><i>(design system page)</i></td><td class="yes">Yes</td><td class="no">N/A</td><td class="yes">Yes (input error specimen)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figure>
+    <img src="../figma-screenshots/01-figma-desktop-overview.png" alt="Figma file overview">
+    <figcaption><b>Figure 2.</b> Figma file SS — all 14 desktop frames, named <i>Page — /route</i>.</figcaption>
+  </figure>
+</div>
+<p class="small"><span class="lead-label">Design system &amp; frame rules.</span> Geist (UI) + Geist Mono (hours, share tokens, UUIDs, audit timestamps); palette: Trust Teal<span class="swatch" style="background:#0F766E"></span><code>#0F766E</code>, Org-verified Emerald<span class="swatch" style="background:#059669"></span><code>#059669</code>, Community Indigo<span class="swatch" style="background:#4F46E5"></span><code>#4F46E5</code>, Pending/Self-reported Amber<span class="swatch" style="background:#D97706"></span><code>#D97706</code>, Revoked/Error Rose<span class="swatch" style="background:#E11D48"></span><code>#E11D48</code>, Ink<span class="swatch" style="background:#09090B"></span><code>#09090B</code> on Canvas<span class="swatch" style="background:#FAFAFA"></span><code>#FAFAFA</code>; dark mode canvas <code>#09090B</code> / surface <code>#18181B</code>. Every page has a 1440px desktop frame; four key pages also have 390px mobile frames (exceeds the minimum of three); a Style Guide page holds colours, typography, buttons, inputs, badges and cards; the Login form-error and Opportunities empty states are designed; the prototype links Login → Dashboard → Opportunities → Opportunity Detail → My Activities → Verification Queue → Impact Passport → Public Passport. Key screens appear in Appendix A (Figures A1–A8).</p>
+
+<!-- ======================= 3.10 ======================= -->
+<h2><span class="n">3.10</span>User flows</h2>
+<p class="flow"><span class="t">Flow 1 — Organization opportunity to verified public Impact Passport.</span> <span class="s">Login</span> (<code>POST /api/auth/login</code> → <code>POST /auth/login</code>) <span class="a">→</span> <span class="s">Dashboard</span> (<code>GET /dashboard/summary</code>) <span class="a">→</span> <span class="s">Opportunities</span> (<code>GET /opportunities?status=OPEN&amp;page=1</code>) <span class="a">→</span> <span class="s">Opportunity Detail</span> (<code>GET /opportunities/:id</code>) <span class="a">→</span> <span class="s">Apply</span> (<code>POST /applications</code>) <span class="a">→</span> <span class="s">[Org owner] My Activities</span> (<code>PATCH /applications/:id/decision { status: "ACCEPTED" }</code>) <span class="a">→</span> <span class="s">[Volunteer] Submit Completion</span> (<code>PATCH /participations/:id/complete</code>) <span class="a">→</span> <span class="s">[Org owner] Verification Queue</span> (<code>POST /verifications/:participationId/approve</code>, atomic 4-table transaction) <span class="a">→</span> <span class="s">[Volunteer] Impact Passport</span> (<code>GET /impact-passport/me</code> → <code>PATCH /public-sharing/records/:id/visibility { visibility: "PUBLIC" }</code> → <code>PATCH /public-sharing/settings { sharingEnabled: true }</code>) <span class="a">→</span> <span class="s">[Public reviewer] Public Passport</span> (<code>GET /public-sharing/passport/:shareToken</code>) → verified hours and organization source displayed.</p>
+<p class="flow"><span class="t">Flow 2 — Peer community request verification.</span> <span class="s">[Volunteer A] Community Requests</span> (<code>POST /community-requests</code>) <span class="a">→</span> <span class="s">[Volunteer B] Browse Requests</span> (<code>GET /community-requests?causeId=…</code>) <span class="a">→</span> <span class="s">Offer Help</span> (<code>POST /applications { requestId }</code>) <span class="a">→</span> <span class="s">[Volunteer A] Accept Offer</span> (<code>PATCH /applications/:id/decision</code>) <span class="a">→</span> <span class="s">[Volunteer B] Submit Completion</span> (<code>PATCH /participations/:id/complete</code>) <span class="a">→</span> <span class="s">[Volunteer A] Verification Queue</span> (<code>POST /verifications/:participationId/approve</code>) <span class="a">→</span> <span class="s">[Volunteer B] Impact Passport</span> shows a <code>COMMUNITY_VERIFIED</code> credit, kept distinct from organization-verified hours.</p>
+<p class="flow"><span class="t">Flow 3 — Administrator governance, fraud review &amp; credit revocation.</span> <span class="s">[Admin] Login</span> (<code>POST /api/auth/login</code>) <span class="a">→</span> <span class="s">Admin Console</span> (<code>/admin/organizations</code>) <span class="a">→</span> <span class="s">Approve Pending Org</span> (<code>PATCH /admin/organizations/:id/approve</code>) <span class="a">→</span> <span class="s">Fraud Flags</span> (<code>GET /admin/fraud-flags</code> → <code>PATCH /admin/fraud-flags/:id { status: "CONFIRMED" }</code>) <span class="a">→</span> <span class="s">Revoke Approved Verification</span> (<code>POST /admin/verifications/:id/revoke { reason }</code>, rollback-safe status flip across <code>verifications</code>, <code>participations</code> &amp; <code>impact_records</code>) <span class="a">→</span> <span class="s">Audit Logs</span> (<code>GET /admin/audit-logs?page=1&amp;limit=10</code>) shows the immutable audit trail.</p>
+
+<!-- ======================= 3.11 ======================= -->
+<h2><span class="n">3.11</span>Tools and libraries</h2>
+<table>
+  <thead><tr><th style="width:20%">Concern</th><th>Tool / library</th></tr></thead>
+  <tbody>
+    <tr><td><b>Backend</b></td><td>NestJS 11 (TypeScript 5.9), Helmet, CORS, class-validator, class-transformer, <code>@nestjs/swagger</code></td></tr>
+    <tr><td><b>Database and ORM</b></td><td>PostgreSQL 16 (local &amp; Neon cloud) with TypeORM 0.3 (explicit migrations, pessimistic locking)</td></tr>
+    <tr><td><b>Authentication</b></td><td><code>@nestjs/jwt</code>, <code>passport-jwt</code>, <code>bcrypt</code>, Next.js BFF httpOnly cookies</td></tr>
+    <tr><td><b>Frontend</b></td><td>Next.js 16 (App Router, Turbopack), React 19, TypeScript 5</td></tr>
+    <tr><td><b>Styling</b> &amp; UI</td><td>Tailwind CSS v4, shadcn/ui v4 (<code>@base-ui/react</code>), Lucide React, Recharts, Sonner, <code>next-themes</code></td></tr>
+    <tr><td><b>Forms &amp; validation</b> / <b>Data fetching</b></td><td>React Hook Form + Zod v4 (<code>zod</code> 4.6) / native <code>fetch</code> in Server Components + typed BFF client helpers</td></tr>
+    <tr><td><b>Design</b> &amp; diagrams</td><td>Figma (1440px desktop, 390px mobile, Style Guide, clickable prototype), Mermaid / draw.io</td></tr>
+    <tr><td><b>Testing</b> &amp; API docs</td><td>Jest + Supertest, Swagger UI (<code>/api/docs</code>), Postman</td></tr>
+    <tr><td><b>Version control</b> &amp; hosting</td><td>Git &amp; GitHub (branch/PR workflow), Vercel (Next.js), Render/Azure (NestJS), Neon (PostgreSQL)</td></tr>
+  </tbody>
+</table>
+
+<!-- ======================= 3.12 ======================= -->
+<h2><span class="n">3.12</span>Work plan</h2>
+<table>
+  <thead><tr><th style="width:16%">Member</th><th style="width:33%">Backend modules (existing + final enhancements)</th><th>Frontend pages &amp; components</th><th style="width:8%">Due week</th></tr></thead>
+  <tbody>
+    <tr><td><b>Umme Fahmida Sultana</b><br><code>23-52918-2</code></td><td><code>auth</code>, <code>user</code>, <code>organization</code> + <span class="new">NEW</span> <code>/auth/refresh</code>, <code>/auth/logout</code>, login user payload, <code>ownerUserId=me</code> filter</td><td>Next.js BFF <code>/api/auth/*</code>, <code>proxy.ts</code>, Landing (<code>/</code>), Login (<code>/login</code>), Register (<code>/register</code>), Profile &amp; Privacy (<code>/profile</code>), Organizations (<code>/organizations</code>)</td><td>Week 1–3</td></tr>
+    <tr><td><b>Intisar Jaman Chowdhoury</b><br><code>23-52359-2</code></td><td><code>opportunity</code>, <code>community-request</code>, <code>application</code>, <code>participation</code> + <span class="new">NEW</span> <code>requesterId=me</code> filter</td><td>Opportunities (<code>/opportunities</code>, URL filters), Opportunity Detail (<code>/opportunities/[id]</code>), Community Requests (<code>/community-requests</code>), My Activities (<code>/my-activities</code>, completion modal)</td><td>Week 2–4</td></tr>
+    <tr><td><b>Shazzad Hossain Setu</b><br><code>23-52849-2</code></td><td>DB/migrations, <code>verification</code>, <code>fraud-flag</code>, <code>audit-log</code>, <code>admin</code> + <span class="new">NEW</span> <code>GET /verifications</code>, <code>GET /dashboard/summary</code>, global transform interceptor, seeder</td><td>AppShell layout, role-aware Dashboard (<code>/dashboard</code>, Recharts), Verification Queue (<code>/verifications</code>), Admin Console (<code>/admin/organizations</code>, <code>/users</code>, <code>/fraud-flags</code>, <code>/audit-logs</code>), dark mode &amp; Vercel deployment</td><td>Week 1–5</td></tr>
+    <tr><td><b>Emran Ahmed Tanzim</b><br><code>23-52867-2</code></td><td><code>impact-passport</code>, <code>public-sharing</code>, <code>cause</code>, <code>skill</code></td><td>Impact Passport (<code>/impact-passport</code>, self-report &amp; visibility toggles), Public Passport (<code>/public/passport/[shareToken]</code>), Admin Catalogs (<code>/admin/catalogs</code>), loading/error/empty QA &amp; E2E verification</td><td>Week 3–5</td></tr>
+    <tr><td><b>All members</b></td><td>End-to-end integration tests, CORS hardening, fresh migration &amp; rollback check</td><td>UI polish matching Figma, mobile responsiveness QA, live Vercel demo &amp; final report</td><td>Week 6</td></tr>
+  </tbody>
+</table>
+
+<!-- ======================= APPENDIX A ======================= -->
+<section class="appendix">
+  <h2><span class="n">A</span>Appendix — Figma design figures (Section 3.9)</h2>
+  <figure style="margin-top:1mm">
+    <img class="shot" src="../figma-screenshots/01-figma-desktop-overview.png" alt="Figma file overview" style="width:92%;margin:0 auto">
+    <figcaption><b>Figure A1.</b> Figma file SS — all 14 desktop (1440px) frames in four flow rows: public &amp; auth · authenticated workspace &amp; discovery · participation &amp; verification · passport &amp; admin governance.</figcaption>
+  </figure>
+  <figure>
+    <img class="shot" src="../figma-screenshots/08-mobile-and-edge-states.png" alt="Mobile and edge states" style="width:80%;margin:0 auto">
+    <figcaption><b>Figure A2.</b> Mobile (390px) frames for Login, Dashboard, Opportunities and Public Passport, plus the required Login form-error state (Zod + 401/403 banner) and Opportunities empty-list state.</figcaption>
+  </figure>
+</section>
+
+<section class="pb">
+  <div class="grid2">
+    <figure><img class="shot" src="../figma-screenshots/03-dashboard.png" alt="Dashboard"><figcaption><b>Figure A3.</b> Dashboard — /dashboard: KPI cards, monthly verified-hours chart, cause breakdown, activity feed.</figcaption></figure>
+    <figure><img class="shot" src="../figma-screenshots/04-opportunities.png" alt="Opportunities"><figcaption><b>Figure A4.</b> Opportunities — /opportunities: URL-synced search and filters with paginated cards.</figcaption></figure>
+    <figure><img class="shot" src="../figma-screenshots/05-impact-passport.png" alt="Impact Passport"><figcaption><b>Figure A5.</b> Impact Passport — /impact-passport: source-separated hours, per-record PUBLIC/PRIVATE controls, self-reported and revoked states.</figcaption></figure>
+    <figure><img class="shot" src="../figma-screenshots/06-public-passport.png" alt="Public Passport"><figcaption><b>Figure A6.</b> Public Passport — /public/passport/[shareToken]: no-login verification view.</figcaption></figure>
+    <figure><img class="shot" src="../figma-screenshots/02-style-guide.png" alt="Style guide"><figcaption><b>Figure A7.</b> Style Guide — palette, typography, buttons, badges, input states and reusable cards.</figcaption></figure>
+    <div>
+      <figure><img class="shot" src="../figma-screenshots/07-verification-queue.png" alt="Verification queue"><figcaption><b>Figure A8.</b> Verification Queue — /verifications: approve/reject panel backed by the 4-table ACID transaction.</figcaption></figure>
+      <div class="proto" style="margin-top:3mm">
+        <div class="ct">Clickable prototype — main flow (114 wired interactions)</div>
+        <ol>
+          <li>Login — /login</li>
+          <li>Dashboard — /dashboard</li>
+          <li>Opportunities — /opportunities</li>
+          <li>Opportunity Detail — /opportunities/[id]</li>
+          <li>My Activities — /my-activities</li>
+          <li>Verification Queue — /verifications</li>
+          <li>Impact Passport — /impact-passport</li>
+          <li>Public Passport — /public/passport/[shareToken]</li>
+        </ol>
+        <div class="note">Open: <a href="https://www.figma.com/proto/YSnhBACboeo0z3jzmkmlSs/ImpactID-%E2%80%94-Final-Project-UI-Design?node-id=5-144&amp;starting-point-node-id=5%3A144">Figma prototype (starting node 5:144)</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>
