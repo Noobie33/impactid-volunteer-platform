@@ -1,0 +1,51 @@
+import { NextResponse } from "next/server";
+import {
+  getApiBaseUrl,
+  readJsonSafe,
+  setSessionCookies,
+  upstreamMessage,
+} from "@/lib/auth-server";
+
+export async function POST(request: Request) {
+  try {
+    const body = await request.json();
+    const res = await fetch(`${getApiBaseUrl()}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      cache: "no-store",
+    });
+
+    const payload = (await readJsonSafe(res)) as Record<string, unknown> | null;
+    if (!res.ok || !payload?.access_token) {
+      return NextResponse.json(
+        {
+          message: upstreamMessage(
+            payload,
+            "Invalid email or password. Please try again.",
+          ),
+        },
+        { status: res.status || 401 },
+      );
+    }
+
+    const user = payload.user as { role?: string } | undefined;
+    const response = NextResponse.json({
+      success: true,
+      user: payload.user ?? null,
+    });
+    setSessionCookies(response, {
+      access_token: String(payload.access_token),
+      refresh_token: payload.refresh_token
+        ? String(payload.refresh_token)
+        : undefined,
+      role: user?.role,
+    });
+    return response;
+  } catch {
+    return NextResponse.json(
+      { message: "Unable to reach authentication server. Is the backend running?" },
+      { status: 503 },
+    );
+  }
+}

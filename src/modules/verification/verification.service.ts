@@ -5,7 +5,7 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { DataSource, EntityManager } from "typeorm";
+import { DataSource, EntityManager, In } from "typeorm";
 import { Role } from "@/common/enums/role.enum";
 import { activeActor } from "@/modules/admin/access";
 import { appendAudit } from "@/modules/audit-log/audit-log.service";
@@ -13,6 +13,7 @@ import { ApplicationEntity } from "@/modules/application/entities/application.en
 import { ParticipationEntity } from "@/modules/participation/entities/participation.entity";
 import { ImpactRecordEntity } from "@/modules/impact-passport/entities/impact-record.entity";
 import { VerificationEntity } from "@/modules/verification/entities/verification.entity";
+import { ProfileEntity } from "@/modules/user/entities/profile.entity";
 import {
   ApproveVerificationDto,
   RejectVerificationDto,
@@ -166,6 +167,104 @@ export class VerificationService {
       );
       return { success: true, data: verification };
     });
+  }
+
+  async list(
+    actorId: string,
+    query: {
+      status?: "APPROVED" | "REJECTED" | "REVOKED";
+      type?: "ORGANIZATION" | "COMMUNITY";
+      page?: number;
+      limit?: number;
+    },
+  ) {
+    const manager = this.db.manager;
+    const actor = await activeActor(manager, actorId);
+    const page = Math.max(1, Number(query.page) || 1);
+    const limit = Math.max(1, Math.min(100, Number(query.limit) || 20));
+
+    const qb = manager
+      .createQueryBuilder(VerificationEntity, "v")
+      .innerJoin(ParticipationEntity, "p", "p.id = v.participationId")
+      .innerJoin(ApplicationEntity, "app", "app.id = p.applicationId")
+      .leftJoin("app.opportunity", "opp")
+      .leftJoin("opp.organization", "org")
+      .leftJoin("app.request", "req")
+      .select([
+        "v.id AS id",
+        "v.participationId AS participation_id",
+        "v.verifierId AS verifier_id",
+        "v.type AS type",
+        "v.status AS status",
+        "v.confirmedHours AS confirmed_hours",
+        "v.reason AS reason",
+        "v.decidedAt AS decided_at",
+        "p.volunteerId AS volunteer_id",
+        "p.status AS participation_status",
+        "COALESCE(opp.title, req.title) AS activity_title",
+        "org.name AS organization_name",
+      ])
+      .orderBy("v.decidedAt", "DESC");
+
+    if (actor.role === Role.ORGANIZATION) {
+      qb.andWhere("(v.verifierId = :actorId OR org.ownerUserId = :actorId)", {
+        actorId: actor.id,
+      });
+    } else if (actor.role === Role.VOLUNTEER) {
+      qb.andWhere(
+        "(v.verifierId = :actorId OR p.volunteerId = :actorId OR req.requesterId = :actorId)",
+        { actorId: actor.id },
+      );
+    }
+
+    if (query.status) {
+      qb.andWhere("v.status = :status", { status: query.status });
+    }
+    if (query.type) {
+      qb.andWhere("v.type = :type", { type: query.type });
+    }
+
+    const total = await qb.getCount();
+    const rawRows = await qb
+      .offset((page - 1) * limit)
+      .limit(limit)
+      .getRawMany();
+
+    const userIds = [
+      ...new Set(
+        rawRows
+          .flatMap((r) => [r.volunteer_id, r.verifier_id])
+          .filter(Boolean) as string[],
+      ),
+    ];
+    const profiles =
+      userIds.length > 0
+        ? await manager.findBy(ProfileEntity, { userId: In(userIds) })
+        : [];
+    const profileMap = new Map(profiles.map((p) => [p.userId, p.displayName]));
+
+    const data = rawRows.map((r) => ({
+      id: r.id,
+      participationId: r.participation_id,
+      verifierId: r.verifier_id,
+      verifierName: profileMap.get(r.verifier_id) ?? "Verifier",
+      volunteerId: r.volunteer_id,
+      volunteerName: profileMap.get(r.volunteer_id) ?? "Volunteer",
+      type: r.type,
+      status: r.status,
+      confirmedHours: r.confirmed_hours,
+      reason: r.reason,
+      decidedAt: r.decided_at,
+      participationStatus: r.participation_status,
+      activityTitle: r.activity_title ?? "Volunteer Activity",
+      organizationName: r.organization_name ?? null,
+    }));
+
+    return {
+      success: true,
+      data,
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+    };
   }
 
   async detail(id: string, actorId: string) {

@@ -38,10 +38,34 @@ export class OrganizationController {
     return this.organizationService.create(userId, dto);
   }
 
+  @Get("my")
+  @UseGuards(JwtGuard, RolesGuard)
+  @Roles(Role.ORGANIZATION, Role.ADMINISTRATOR)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: "List organizations owned by the logged-in user" })
+  findMine(
+    @CurrentUser() user: any,
+    @Query("status") status?: OrganizationApprovalStatus,
+    @Query("search") search?: string,
+    @Query("page") page = 1,
+    @Query("limit") limit = 20,
+  ) {
+    const userId = user.user_id ?? user.id;
+    return this.organizationService.findAll(
+      status,
+      Number(page),
+      Number(limit),
+      userId,
+      search,
+    );
+  }
+
   @Get()
   @ApiOperation({ summary: "List all organizations with pagination" })
   findAll(
     @Query("status") status?: OrganizationApprovalStatus,
+    @Query("ownerUserId") ownerUserId?: string,
+    @Query("search") search?: string,
     @Query("page") page = 1,
     @Query("limit") limit = 10,
   ) {
@@ -49,6 +73,8 @@ export class OrganizationController {
       status,
       Number(page),
       Number(limit),
+      ownerUserId,
+      search,
     );
   }
 

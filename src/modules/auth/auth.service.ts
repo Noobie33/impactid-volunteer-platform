@@ -20,6 +20,21 @@ export class AuthService {
     private jwt: JwtService,
   ) {}
 
+  private formatSafeUser(
+    user: UserEntity & { profile?: ProfileEntity | null },
+  ) {
+    return {
+      id: user.id,
+      email: user.email,
+      role: user.role,
+      status: user.status,
+      displayName: user.profile?.displayName ?? user.email.split("@")[0],
+      bio: user.profile?.bio ?? null,
+      sharingEnabled: user.profile?.sharingEnabled ?? false,
+      shareToken: user.profile?.shareToken ?? null,
+    };
+  }
+
   async register(dto: RegisterDto) {
     const passwordHash = await bcrypt.hash(
       dto.password,
@@ -35,12 +50,7 @@ export class AuthService {
     const tokens = await this.signTokens(user);
     return {
       message: "Registration successful",
-      user: {
-        id: user.id,
-        email: user.email,
-        role: user.role,
-        displayName: user.profile?.displayName,
-      },
+      user: this.formatSafeUser(user),
       ...tokens,
     };
   }
@@ -48,15 +58,50 @@ export class AuthService {
   async signIn(dto: AuthDto) {
     const user = await this.checkUserByEmail(dto.email);
     if (!user) {
-      throw new NotFoundException("User or Password not found");
+      throw new UnauthorizedException("Invalid email or password");
     }
     if (user.status === "SUSPENDED") {
-      throw new ForbiddenException("User account is suspended");
+      throw new ForbiddenException(
+        "Your account has been suspended by an administrator",
+      );
     }
     await this.validateUser(user, dto.password);
     const { access_token, refresh_token, expires_in } =
       await this.signTokens(user);
-    return { access_token, refresh_token, expires_in };
+    return {
+      access_token,
+      refresh_token,
+      expires_in,
+      user: this.formatSafeUser(user),
+    };
+  }
+
+  async refresh(refreshToken: string) {
+    const refreshSecret =
+      process.env.JWT_REFRESH_SECRET || "myRefreshSecretKey";
+    let payload: { user_id?: string };
+    try {
+      payload = await this.jwt.verifyAsync(refreshToken, {
+        secret: refreshSecret,
+      });
+    } catch {
+      throw new UnauthorizedException("Invalid or expired refresh token");
+    }
+
+    if (!payload?.user_id) {
+      throw new UnauthorizedException("Invalid refresh token payload");
+    }
+
+    const user = await this.userService.findOneById(payload.user_id);
+    if (!user || user.status === "SUSPENDED") {
+      throw new ForbiddenException("Account is unavailable or suspended");
+    }
+
+    const tokens = await this.signTokens(user);
+    return {
+      ...tokens,
+      user: this.formatSafeUser(user),
+    };
   }
 
   async signTokens(

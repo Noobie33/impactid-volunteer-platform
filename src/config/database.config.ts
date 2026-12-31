@@ -75,22 +75,27 @@ export class SnakeNamingStrategy
   }
 }
 
+const useSsl =
+  process.env.DB_SSL === "true" ||
+  Boolean(process.env.DATABASE_URL?.includes("sslmode=require"));
+
 export const dataSourceOptions: DataSourceOptions = {
   type: "postgres",
-  host: process.env.DB_HOST,
-  port: process.env.DB_PORT ? parseInt(process.env.DB_PORT) : undefined,
-  username: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_DATABASE,
+  ...(process.env.DATABASE_URL
+    ? { url: process.env.DATABASE_URL }
+    : {
+        host: process.env.DB_HOST,
+        port: process.env.DB_PORT ? parseInt(process.env.DB_PORT) : undefined,
+        username: process.env.DB_USER,
+        password: process.env.DB_PASSWORD,
+        database: process.env.DB_DATABASE,
+      }),
+  ...(useSsl ? { ssl: { rejectUnauthorized: false } } : {}),
   schema: "public",
   entities: [__dirname + "/../modules/**/entities/*.entity.{ts,js}"],
   namingStrategy: new SnakeNamingStrategy(),
   migrations: [__dirname + "/../database/migrations/*.{ts,js}"],
-  logging: process.env.NODE_DB_ENV
-    ? process.env.NODE_DB_ENV == "development"
-      ? false
-      : false
-    : false,
+  logging: false,
   synchronize: false,
 };
 

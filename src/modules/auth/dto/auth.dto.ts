@@ -49,3 +49,10 @@ export class RegisterDto {
   })
   role?: Role;
 }
+
+export class RefreshTokenDto {
+  @ApiProperty({ description: "Valid JWT refresh token" })
+  @IsString()
+  @IsNotEmpty()
+  refresh_token!: string;
+}

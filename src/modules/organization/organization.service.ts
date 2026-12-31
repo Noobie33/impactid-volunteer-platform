@@ -4,11 +4,12 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { DataSource, Repository } from "typeorm";
+import { DataSource, In, Repository } from "typeorm";
 import {
   OrganizationEntity,
   type OrganizationApprovalStatus,
 } from "./entities/organization.entity";
+import { ProfileEntity } from "@/modules/user/entities/profile.entity";
 import {
   CreateOrganizationDto,
   UpdateOrganizationApprovalDto,
@@ -37,18 +38,58 @@ export class OrganizationService {
     return this.organizationRepo.save(org);
   }
 
-  async findAll(status?: OrganizationApprovalStatus, page = 1, limit = 10) {
-    const where = status ? { approvalStatus: status } : {};
-    const [data, total] = await this.organizationRepo.findAndCount({
-      where,
-      skip: (page - 1) * limit,
-      take: limit,
-      order: { createdAt: "DESC" },
-    });
+  async findAll(
+    status?: OrganizationApprovalStatus,
+    page = 1,
+    limit = 10,
+    ownerUserId?: string,
+    search?: string,
+  ) {
+    const safePage = Math.max(1, Number(page) || 1);
+    const safeLimit = Math.max(1, Math.min(100, Number(limit) || 10));
+
+    const qb = this.organizationRepo
+      .createQueryBuilder("org")
+      .orderBy("org.createdAt", "DESC")
+      .skip((safePage - 1) * safeLimit)
+      .take(safeLimit);
+
+    if (status) {
+      qb.andWhere("org.approvalStatus = :status", { status });
+    }
+    if (ownerUserId) {
+      qb.andWhere("org.ownerUserId = :ownerUserId", { ownerUserId });
+    }
+    if (search) {
+      qb.andWhere(
+        "(org.name ILIKE :search OR org.description ILIKE :search)",
+        { search: `%${search}%` },
+      );
+    }
+
+    const [orgs, total] = await qb.getManyAndCount();
+    const ownerIds = [...new Set(orgs.map((o) => o.ownerUserId))];
+    const profiles =
+      ownerIds.length > 0
+        ? await this.dataSource.manager.findBy(ProfileEntity, {
+            userId: In(ownerIds),
+          })
+        : [];
+    const profileMap = new Map(profiles.map((p) => [p.userId, p.displayName]));
+
+    const data = orgs.map((org) => ({
+      ...org,
+      ownerDisplayName: profileMap.get(org.ownerUserId) ?? null,
+    }));
 
     return {
       data,
-      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+      meta: {
+        total,
+        page: safePage,
+        limit: safeLimit,
+        totalPages: Math.ceil(total / safeLimit),
+      },
     };
   }
 

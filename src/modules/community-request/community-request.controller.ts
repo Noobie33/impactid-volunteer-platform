@@ -41,6 +41,29 @@ export class CommunityRequestController {
     return this.communityRequestService.create(userId, dto);
   }
 
+  @Get("my")
+  @UseGuards(JwtGuard, RolesGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: "List community help requests created by me" })
+  findMine(
+    @CurrentUser() user: any,
+    @Query("search") search?: string,
+    @Query("causeId") causeId?: string,
+    @Query("status") status?: CommunityRequestStatus,
+    @Query("page") page = 1,
+    @Query("limit") limit = 20,
+  ) {
+    const userId = user.user_id ?? user.id;
+    return this.communityRequestService.findAll({
+      requesterId: userId,
+      search,
+      causeId,
+      status,
+      page: Number(page),
+      limit: Number(limit),
+    });
+  }
+
   @Get()
   @ApiOperation({
     summary: "List and search community help requests with pagination",
@@ -48,6 +71,7 @@ export class CommunityRequestController {
   findAll(
     @Query("search") search?: string,
     @Query("causeId") causeId?: string,
+    @Query("requesterId") requesterId?: string,
     @Query("date") date?: string,
     @Query("status") status?: CommunityRequestStatus,
     @Query("page") page = 1,
@@ -56,6 +80,7 @@ export class CommunityRequestController {
     return this.communityRequestService.findAll({
       search,
       causeId,
+      requesterId,
       date,
       status,
       page: Number(page),

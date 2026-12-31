@@ -5,12 +5,13 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
+import { DataSource, In, Repository } from "typeorm";
 import {
   CommunityRequestEntity,
   type CommunityRequestStatus,
 } from "./entities/community-request.entity";
 import { CauseEntity } from "@/modules/cause/entities/cause.entity";
+import { ProfileEntity } from "@/modules/user/entities/profile.entity";
 import { Role } from "@/common/enums/role.enum";
 import {
   CreateCommunityRequestDto,
@@ -24,6 +25,7 @@ export class CommunityRequestService {
     private readonly requestRepo: Repository<CommunityRequestEntity>,
     @InjectRepository(CauseEntity)
     private readonly causeRepo: Repository<CauseEntity>,
+    private readonly dataSource: DataSource,
   ) {}
 
   async create(
@@ -63,6 +65,7 @@ export class CommunityRequestService {
   async findAll(query: {
     search?: string;
     causeId?: string;
+    requesterId?: string;
     date?: string;
     status?: CommunityRequestStatus;
     page?: number;
@@ -84,6 +87,11 @@ export class CommunityRequestService {
     if (query.causeId) {
       qb.andWhere("req.causeId = :causeId", { causeId: query.causeId });
     }
+    if (query.requesterId) {
+      qb.andWhere("req.requesterId = :requesterId", {
+        requesterId: query.requesterId,
+      });
+    }
     if (query.date) {
       qb.andWhere("DATE(req.startsAt) = DATE(:date)", { date: query.date });
     }
@@ -94,7 +102,21 @@ export class CommunityRequestService {
       );
     }
 
-    const [data, total] = await qb.getManyAndCount();
+    const [rows, total] = await qb.getManyAndCount();
+    const requesterIds = [...new Set(rows.map((r) => r.requesterId))];
+    const profiles =
+      requesterIds.length > 0
+        ? await this.dataSource.manager.findBy(ProfileEntity, {
+            userId: In(requesterIds),
+          })
+        : [];
+    const profileMap = new Map(profiles.map((p) => [p.userId, p.displayName]));
+
+    const data = rows.map((row) => ({
+      ...row,
+      requesterDisplayName: profileMap.get(row.requesterId) ?? "Community Member",
+    }));
+
     return {
       data,
       meta: { total, page, limit, totalPages: Math.ceil(total / limit) },

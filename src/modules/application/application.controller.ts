@@ -55,6 +55,25 @@ export class ApplicationController {
     });
   }
 
+  @Get("incoming")
+  @ApiOperation({
+    summary:
+      "List incoming applications for opportunities or community requests owned by me",
+  })
+  findIncoming(
+    @CurrentUser() user: any,
+    @Query("status") status?: ApplicationStatus,
+    @Query("page") page = 1,
+    @Query("limit") limit = 20,
+  ) {
+    const userId = user.user_id ?? user.id;
+    return this.applicationService.findIncoming(userId, user.role, {
+      status,
+      page: Number(page),
+      limit: Number(limit),
+    });
+  }
+
   @Get()
   @ApiOperation({
     summary: "List applications filtered by opportunityId, requestId, or status",

@@ -39,6 +39,25 @@ export class ParticipationController {
     });
   }
 
+  @Get("incoming")
+  @ApiOperation({
+    summary:
+      "List participations awaiting or completed under opportunities/requests owned by me",
+  })
+  findIncoming(
+    @CurrentUser() user: any,
+    @Query("status") status?: ParticipationStatus,
+    @Query("page") page = 1,
+    @Query("limit") limit = 20,
+  ) {
+    const userId = user.user_id ?? user.id;
+    return this.participationService.findIncoming(userId, user.role, {
+      status,
+      page: Number(page),
+      limit: Number(limit),
+    });
+  }
+
   @Get()
   @ApiOperation({
     summary:

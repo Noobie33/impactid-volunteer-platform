@@ -14,6 +14,10 @@ dotenv.config();
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
+  app.setGlobalPrefix("api", {
+    exclude: ["", "health"],
+  });
+
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -66,14 +70,26 @@ async function bootstrap() {
   }
 
   // 4. CORS Configuration
-  const allowedOrigins = process.env.CORS_ORIGINS
-    ? process.env.CORS_ORIGINS.split(",").map((origin) => origin.trim())
+  const configuredOrigins = process.env.CORS_ORIGINS
+    ? process.env.CORS_ORIGINS.split(",")
+        .map((origin) => origin.trim())
+        .filter(Boolean)
     : [];
+  if (
+    process.env.FRONTEND_URL &&
+    !configuredOrigins.includes(process.env.FRONTEND_URL.trim())
+  ) {
+    configuredOrigins.push(process.env.FRONTEND_URL.trim());
+  }
+  const allowedOrigins =
+    configuredOrigins.length > 0
+      ? configuredOrigins
+      : ["http://localhost:3000"];
 
   app.enableCors({
     origin: allowedOrigins,
     credentials: true,
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     maxAge: 86400,
   });
 

@@ -6,6 +6,7 @@ import {
   Get,
   Param,
   ParseUUIDPipe,
+  Query,
 } from "@nestjs/common";
 import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { AuthGuard } from "@/common/guard/auth.guard";
@@ -45,6 +46,23 @@ export class VerificationController {
   ) {
     return this.service.reject(id, actor, input);
   }
+  @Get()
+  @ApiOperation({ summary: "List role-scoped verifications with pagination" })
+  list(
+    @ActorId() actor: string,
+    @Query("status") status?: "APPROVED" | "REJECTED" | "REVOKED",
+    @Query("type") type?: "ORGANIZATION" | "COMMUNITY",
+    @Query("page") page = 1,
+    @Query("limit") limit = 20,
+  ) {
+    return this.service.list(actor, {
+      status,
+      type,
+      page: Number(page),
+      limit: Number(limit),
+    });
+  }
+
   @Get(":id")
   @ApiOperation({ summary: "Read a verification" })
   detail(@Param("id", ParseUUIDPipe) id: string, @ActorId() actor: string) {

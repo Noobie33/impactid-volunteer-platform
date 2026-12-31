@@ -3,13 +3,15 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { DataSource } from "typeorm";
+import { DataSource, In } from "typeorm";
 import { Role } from "@/common/enums/role.enum";
 import { activeActor } from "@/modules/admin/access";
 import { appendAudit } from "@/modules/audit-log/audit-log.service";
 import { PageDto, paginated } from "@/modules/audit-log/dto/audit-log.dto";
 import { ReviewFraudFlagDto } from "@/modules/fraud-flag/dto/fraud-flag.dto";
 import { FraudFlagEntity } from "@/modules/fraud-flag/entities/fraud-flag.entity";
+import { ParticipationEntity } from "@/modules/participation/entities/participation.entity";
+import { ProfileEntity } from "@/modules/user/entities/profile.entity";
 @Injectable()
 export class FraudFlagService {
   constructor(private readonly db: DataSource) {}
@@ -20,7 +22,38 @@ export class FraudFlagService {
       skip: (page.page - 1) * page.limit,
       take: page.limit,
     });
-    return paginated(rows, total, page);
+    const partIds = [...new Set(rows.map((r) => r.participationId))];
+    const participations =
+      partIds.length > 0
+        ? await this.db.manager.find(ParticipationEntity, {
+            where: { id: In(partIds) },
+            relations: ["application", "application.opportunity", "application.request"],
+          })
+        : [];
+    const partMap = new Map(participations.map((p) => [p.id, p]));
+    const volunteerIds = [...new Set(participations.map((p) => p.volunteerId))];
+    const profiles =
+      volunteerIds.length > 0
+        ? await this.db.manager.findBy(ProfileEntity, {
+            userId: In(volunteerIds),
+          })
+        : [];
+    const profileMap = new Map(profiles.map((p) => [p.userId, p.displayName]));
+
+    const enriched = rows.map((row) => {
+      const p = partMap.get(row.participationId);
+      const title =
+        p?.application?.opportunity?.title ??
+        p?.application?.request?.title ??
+        "Participation";
+      return {
+        ...row,
+        volunteerName: p ? (profileMap.get(p.volunteerId) ?? "Volunteer") : null,
+        activityTitle: title,
+        participationStatus: p?.status ?? null,
+      };
+    });
+    return paginated(enriched, total, page);
   }
   async detail(actorId: string, id: string) {
     await activeActor(this.db.manager, actorId, Role.ADMINISTRATOR);

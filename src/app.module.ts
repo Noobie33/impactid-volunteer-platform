@@ -19,6 +19,7 @@ import { ImpactPassportModule } from "@/modules/impact-passport/impact-passport.
 import { SkillModule } from "@/modules/skill/skill.module";
 import { CauseModule } from "@/modules/cause/cause.module";
 import { PublicSharingModule } from "@/modules/public-sharing/public-sharing.module";
+import { DashboardModule } from "@/modules/dashboard/dashboard.module";
 
 @Module({
   imports: [
@@ -42,6 +43,7 @@ import { PublicSharingModule } from "@/modules/public-sharing/public-sharing.mod
     SkillModule,
     CauseModule,
     PublicSharingModule,
+    DashboardModule,
   ],
   controllers: [AppController],
   providers: [AppService],

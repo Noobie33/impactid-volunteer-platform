@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { DataSource, Repository } from "typeorm";
+import { DataSource, In, Repository } from "typeorm";
 import {
   ApplicationEntity,
   type ApplicationStatus,
@@ -15,6 +15,7 @@ import { OpportunityEntity } from "@/modules/opportunity/entities/opportunity.en
 import { CommunityRequestEntity } from "@/modules/community-request/entities/community-request.entity";
 import { OrganizationEntity } from "@/modules/organization/entities/organization.entity";
 import { ParticipationEntity } from "@/modules/participation/entities/participation.entity";
+import { ProfileEntity } from "@/modules/user/entities/profile.entity";
 import { Role } from "@/common/enums/role.enum";
 import {
   CreateApplicationDto,
@@ -248,6 +249,58 @@ export class ApplicationService {
     }
   }
 
+  private async enrichApplications(apps: ApplicationEntity[]) {
+    const volunteerIds = [...new Set(apps.map((a) => a.volunteerId))];
+    const profiles =
+      volunteerIds.length > 0
+        ? await this.dataSource.manager.findBy(ProfileEntity, {
+            userId: In(volunteerIds),
+          })
+        : [];
+    const profileMap = new Map(profiles.map((p) => [p.userId, p.displayName]));
+    return apps.map((app) => ({
+      ...app,
+      volunteerDisplayName: profileMap.get(app.volunteerId) ?? "Volunteer",
+    }));
+  }
+
+  async findIncoming(
+    actorId: string,
+    actorRole: string,
+    query: { status?: ApplicationStatus; page?: number; limit?: number },
+  ) {
+    const page = Math.max(1, Number(query.page) || 1);
+    const limit = Math.max(1, Math.min(100, Number(query.limit) || 20));
+
+    const qb = this.applicationRepo
+      .createQueryBuilder("app")
+      .leftJoinAndSelect("app.opportunity", "opportunity")
+      .leftJoinAndSelect("opportunity.organization", "organization")
+      .leftJoinAndSelect("opportunity.cause", "oppCause")
+      .leftJoinAndSelect("app.request", "request")
+      .leftJoinAndSelect("request.cause", "reqCause")
+      .orderBy("app.appliedAt", "DESC")
+      .skip((page - 1) * limit)
+      .take(limit);
+
+    if (actorRole !== Role.ADMINISTRATOR) {
+      qb.andWhere(
+        "(organization.ownerUserId = :actorId OR request.requesterId = :actorId)",
+        { actorId },
+      );
+    }
+    if (query.status) {
+      qb.andWhere("app.status = :status", { status: query.status });
+    }
+
+    const [rows, total] = await qb.getManyAndCount();
+    const data = await this.enrichApplications(rows);
+    return {
+      data,
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+    };
+  }
+
   async findAll(query: {
     opportunityId?: string;
     requestId?: string;
@@ -265,13 +318,21 @@ export class ApplicationService {
     if (query.volunteerId) where.volunteerId = query.volunteerId;
     if (query.status) where.status = query.status;
 
-    const [data, total] = await this.applicationRepo.findAndCount({
+    const [rows, total] = await this.applicationRepo.findAndCount({
       where,
-      relations: ["opportunity", "request"],
+      relations: [
+        "opportunity",
+        "opportunity.organization",
+        "opportunity.cause",
+        "request",
+        "request.cause",
+      ],
       skip: (page - 1) * limit,
       take: limit,
       order: { appliedAt: "DESC" },
     });
+
+    const data = await this.enrichApplications(rows);
 
     return {
       data,

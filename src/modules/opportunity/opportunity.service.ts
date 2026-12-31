@@ -14,6 +14,7 @@ import {
 import { OrganizationEntity } from "@/modules/organization/entities/organization.entity";
 import { CauseEntity } from "@/modules/cause/entities/cause.entity";
 import { SkillEntity } from "@/modules/skill/entities/skill.entity";
+import { ApplicationEntity } from "@/modules/application/entities/application.entity";
 import { Role } from "@/common/enums/role.enum";
 import {
   CreateOpportunityDto,
@@ -160,14 +161,37 @@ export class OpportunityService {
       );
     }
 
-    const [data, total] = await qb.getManyAndCount();
+    const [rows, total] = await qb.getManyAndCount();
+    const oppIds = rows.map((o) => o.id);
+    const acceptedCounts = new Map<string, number>();
+    if (oppIds.length > 0) {
+      const rawCounts = await this.dataSource.manager
+        .createQueryBuilder(ApplicationEntity, "app")
+        .select("app.opportunityId", "opportunityId")
+        .addSelect("COUNT(*)", "cnt")
+        .where("app.opportunityId IN (:...oppIds)", { oppIds })
+        .andWhere("app.status = :accepted", { accepted: "ACCEPTED" })
+        .groupBy("app.opportunityId")
+        .getRawMany<{ opportunityId: string; cnt: string }>();
+      for (const row of rawCounts) {
+        acceptedCounts.set(row.opportunityId, Number(row.cnt) || 0);
+      }
+    }
+
+    const data = rows.map((opp) => ({
+      ...opp,
+      acceptedCount: acceptedCounts.get(opp.id) ?? 0,
+    }));
+
     return {
       data,
       meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
     };
   }
 
-  async findOne(id: string): Promise<OpportunityEntity> {
+  async findOne(
+    id: string,
+  ): Promise<OpportunityEntity & { acceptedCount: number }> {
     const opp = await this.opportunityRepo.findOne({
       where: { id },
       relations: ["organization", "cause", "skills"],
@@ -175,7 +199,13 @@ export class OpportunityService {
     if (!opp) {
       throw new NotFoundException("Opportunity not found");
     }
-    return opp;
+    const acceptedCount = await this.dataSource.manager.count(
+      ApplicationEntity,
+      {
+        where: { opportunityId: opp.id, status: "ACCEPTED" },
+      },
+    );
+    return Object.assign(opp, { acceptedCount });
   }
 
   async update(
