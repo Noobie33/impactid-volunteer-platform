@@ -1,29 +1,30 @@
-import { notFound } from "next/navigation";
-import { getServerSessionUser, serverFetch } from "@/lib/api-server";
 import { AdaptiveShell } from "@/components/layout/AdaptiveShell";
-import { OpportunityDetailClient } from "@/components/features/opportunities/OpportunityDetailClient";
-import type { Opportunity } from "@/lib/types";
+import { TeammatePlaceholder } from "@/components/layout/TeammatePlaceholder";
 
 export const dynamic = "force-dynamic";
 
-export default async function OpportunityDetailPage({
+export default async function OpportunityDetailPlaceholderPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const [user, opportunity] = await Promise.all([
-    getServerSessionUser(),
-    serverFetch<Opportunity>(`/opportunities/${encodeURIComponent(id)}`),
-  ]);
-
-  if (!opportunity) {
-    notFound();
-  }
-
   return (
     <AdaptiveShell>
-      <OpportunityDetailClient initialOpportunity={opportunity} user={user} />
+      <TeammatePlaceholder
+        pageTitle="Opportunity Detail"
+        routePath={`/opportunities/${id}`}
+        ownerName="Intisar Jaman Chowdhoury"
+        studentId="23-52359-2"
+        branchName="feature/intisar-participation"
+        readyEndpoints={[
+          "GET /api/opportunities/:id",
+          "PATCH /api/opportunities/:id",
+          "DELETE /api/opportunities/:id",
+          "POST /api/applications",
+          "GET /api/applications?opportunityId=:id",
+        ]}
+      />
     </AdaptiveShell>
   );
 }
