@@ -65,7 +65,7 @@ impactid-volunteer-platform/
 │       ├── config/             # Shared Axios config (axios-config.ts)
 │       ├── app/                # 19 App Router pages across Public, Protected Workspace & Admin Console
 │       └── components/         # Civic-Trust UI primitives, AppShell, Recharts charts, Dark Mode
-├── docs/                       # Proposal, Feature List Excel (To fix = 0), Deployment & Defense Guides
+├── docs/                       # Proposal, Feature List Excel (To fix = 0), API & DB Contracts
 └── render.yaml                 # Render backend deployment blueprint (rootDir: backend)
 ```
 
@@ -126,7 +126,6 @@ Run `cd backend && pnpm run seeder:refresh:dev` anytime to reset all queues and 
 - **Backend Build & Unit Tests:** `cd backend && pnpm run build && pnpm test` (**7 active test suites, 70+ passing tests** covering Auth, Application lifecycle, Verification hours/rules, Public Sharing privacy, Role-Aware Dashboard, Env validation, and Module/Schema scaffolding).
 - **Frontend Build Check:** `cd frontend && pnpm exec tsc --noEmit && pnpm run build`.
 - **Feature List Deliverable:** [docs/Group06_ImpactID_Feature_List.xlsx](docs/Group06_ImpactID_Feature_List.xlsx) (52 features across Volunteer, Organization, Admin, and Public Viewer; `To fix = 0`).
-- **Cloud Deployment Guide (Neon + Render + Vercel):** [docs/DEPLOYMENT_AND_DEFENSE_GUIDE.md](docs/DEPLOYMENT_AND_DEFENSE_GUIDE.md).
 
 ---
 
