@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import toast from "react-hot-toast";
 import {
   ArrowRight,
   Calendar,
+  Clock,
   Compass,
   MapPin,
   Plus,
@@ -38,6 +39,31 @@ import {
 } from "@/components/layout/FeedbackStates";
 import { formatDateTimeRange } from "@/lib/utils";
 
+function getDurationHint(
+  startsAt?: string | Date | null,
+  endsAt?: string | Date | null,
+): string | null {
+  if (!startsAt || !endsAt) return null;
+  const startMs = new Date(startsAt).getTime();
+  const endMs = new Date(endsAt).getTime();
+  if (Number.isNaN(startMs) || Number.isNaN(endMs) || endMs <= startMs) {
+    return null;
+  }
+
+  const totalMinutes = Math.round((endMs - startMs) / 60000);
+  if (totalMinutes < 60) return `${totalMinutes}m`;
+
+  const hours = totalMinutes / 60;
+  if (hours < 24) {
+    const rounded = Math.round(hours * 10) / 10;
+    return `${rounded}h`;
+  }
+
+  const days = Math.floor(hours / 24);
+  const remHours = Math.round(hours % 24);
+  return remHours > 0 ? `${days}d ${remHours}h` : `${days}d`;
+}
+
 export function OpportunitiesClient({ user }: { user: SafeUser | null }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -51,6 +77,11 @@ export function OpportunitiesClient({ user }: { user: SafeUser | null }) {
 
   const [draftSearch, setDraftSearch] = useState(urlSearch);
   const [createOpen, setCreateOpen] = useState(false);
+
+  // Keep search input synced when navigating with browser back/forward
+  useEffect(() => {
+    setDraftSearch(urlSearch);
+  }, [urlSearch]);
 
   // Create form state
   const [organizationId, setOrganizationId] = useState("");
@@ -118,14 +149,17 @@ export function OpportunitiesClient({ user }: { user: SafeUser | null }) {
   });
 
   const createMutation = useMutation({
-    mutationFn: (payload: Parameters<typeof OpportunityServiceInstance.create>[0]) =>
-      OpportunityServiceInstance.create(payload),
+    mutationFn: (
+      payload: Parameters<typeof OpportunityServiceInstance.create>[0],
+    ) => OpportunityServiceInstance.create(payload),
     onSuccess: () => {
       toast.success("Opportunity published successfully!");
       setCreateOpen(false);
       setTitle("");
       setDescription("");
       setLocation("");
+      setStartsAt("");
+      setEndsAt("");
       setSelectedSkills([]);
       setFieldErrors({});
       qc.invalidateQueries({ queryKey: ["opportunities"] });
@@ -176,8 +210,20 @@ export function OpportunitiesClient({ user }: { user: SafeUser | null }) {
   const opportunities = oppsQuery.data?.data ?? [];
   const meta = oppsQuery.data?.meta;
   const approvedOrgs = myOrgsQuery.data?.data ?? [];
-  const hasFilters = Boolean(
-    urlSearch || urlCauseId || urlSkillId || urlStatus !== "OPEN",
+
+  const activeFilterCount = [
+    Boolean(urlSearch),
+    Boolean(urlCauseId),
+    Boolean(urlSkillId),
+    urlStatus !== "OPEN",
+  ].filter(Boolean).length;
+  const hasFilters = activeFilterCount > 0;
+
+  const draftDurationHint = getDurationHint(startsAt, endsAt);
+  const hasInvalidDateOrder = Boolean(
+    startsAt &&
+      endsAt &&
+      new Date(endsAt).getTime() <= new Date(startsAt).getTime(),
   );
 
   return (
@@ -211,12 +257,14 @@ export function OpportunitiesClient({ user }: { user: SafeUser | null }) {
               value={draftSearch}
               onChange={(e) => setDraftSearch(e.target.value)}
               placeholder="Search title, description, location..."
+              aria-label="Search opportunities"
               className="pl-10"
             />
           </div>
 
           <Select
             value={urlCauseId}
+            aria-label="Filter by cause"
             onChange={(e) => updateQuery({ causeId: e.target.value, page: 1 })}
           >
             <option value="">All Causes</option>
@@ -229,6 +277,7 @@ export function OpportunitiesClient({ user }: { user: SafeUser | null }) {
 
           <Select
             value={urlSkillId}
+            aria-label="Filter by skill"
             onChange={(e) => updateQuery({ skillId: e.target.value, page: 1 })}
           >
             <option value="">All Skills</option>
@@ -241,6 +290,7 @@ export function OpportunitiesClient({ user }: { user: SafeUser | null }) {
 
           <Select
             value={urlStatus}
+            aria-label="Filter by status"
             onChange={(e) => updateQuery({ status: e.target.value, page: 1 })}
           >
             <option value="OPEN">Status: Open</option>
@@ -258,13 +308,42 @@ export function OpportunitiesClient({ user }: { user: SafeUser | null }) {
                 type="button"
                 variant="outline"
                 onClick={resetFilters}
-                title="Reset filters"
+                title="Reset all filters"
               >
                 <RotateCcw className="size-4" />
               </Button>
             )}
           </div>
         </form>
+
+        {(meta || hasFilters) && (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2.5 text-xs text-muted-foreground">
+            <span>
+              {meta
+                ? `Showing ${opportunities.length} of ${meta.total} ${
+                    meta.total === 1 ? "opportunity" : "opportunities"
+                  }`
+                : "Updating results..."}
+            </span>
+            {hasFilters ? (
+              <div className="flex items-center gap-2">
+                <span className="rounded-md bg-teal-50 px-2 py-0.5 font-medium text-[#0F766E] dark:bg-teal-950/60 dark:text-teal-300">
+                  {activeFilterCount}{" "}
+                  {activeFilterCount === 1 ? "active filter" : "active filters"}
+                </span>
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="font-medium text-foreground underline-offset-2 hover:underline cursor-pointer"
+                >
+                  Clear all
+                </button>
+              </div>
+            ) : (
+              <span>Tip: Combine cause, skill, and keyword filters to narrow results.</span>
+            )}
+          </div>
+        )}
       </Card>
 
       {/* Opportunity Grid */}
@@ -293,70 +372,95 @@ export function OpportunitiesClient({ user }: { user: SafeUser | null }) {
       ) : (
         <>
           <div className="grid gap-5 md:grid-cols-2">
-            {opportunities.map((opp) => (
-              <Card
-                key={opp.id}
-                className="flex flex-col justify-between p-5 transition hover:border-teal-300 hover:shadow-sm dark:hover:border-teal-700"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#0F766E] dark:text-teal-400">
-                      {opp.organization?.name ?? "Organization"} ·{" "}
-                      {opp.cause?.name ?? "General"}
-                    </span>
-                    <StatusBadge status={opp.status} />
-                  </div>
+            {opportunities.map((opp) => {
+              const accepted = opp.acceptedCount ?? 0;
+              const spotsLeft = Math.max(0, opp.capacity - accepted);
+              const durationHint = opp.isTimeBased
+                ? getDurationHint(opp.startsAt, opp.endsAt)
+                : null;
 
-                  <h2 className="mt-2.5 text-lg font-bold tracking-tight text-foreground">
-                    {opp.title}
-                  </h2>
-                  <p className="mt-1.5 line-clamp-2 text-sm text-muted-foreground">
-                    {opp.description}
-                  </p>
-
-                  {opp.skills && opp.skills.length > 0 && (
-                    <div className="mt-3 flex flex-wrap gap-1.5">
-                      {opp.skills.map((skill) => (
-                        <span
-                          key={skill.id}
-                          className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
-                        >
-                          {skill.name}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <div className="mt-5 flex flex-col justify-between gap-3 border-t border-border/70 pt-4 sm:flex-row sm:items-center">
-                  <div className="space-y-1 text-xs text-muted-foreground">
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                      <span className="inline-flex items-center gap-1">
-                        <MapPin className="size-3.5" />
-                        {opp.location || "Dhaka"}
+              return (
+                <Card
+                  key={opp.id}
+                  className="flex flex-col justify-between p-5 transition hover:border-teal-300 hover:shadow-sm dark:hover:border-teal-700"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="text-xs font-semibold text-[#0F766E] dark:text-teal-400">
+                        {opp.organization?.name ?? "Organization"} ·{" "}
+                        {opp.cause?.name ?? "General"}
                       </span>
-                      <span className="inline-flex items-center gap-1">
-                        <Calendar className="size-3.5" />
-                        {opp.isTimeBased
-                          ? formatDateTimeRange(opp.startsAt, opp.endsAt)
-                          : "Non-time-based"}
-                      </span>
+                      <StatusBadge status={opp.status} />
                     </div>
-                    <p className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-foreground">
-                      <Users className="size-3.5 text-[#0F766E]" />
-                      Capacity: {opp.acceptedCount ?? 0} / {opp.capacity} spots
+
+                    <h2 className="mt-2.5 text-lg font-bold tracking-tight text-foreground">
+                      {opp.title}
+                    </h2>
+                    <p className="mt-1.5 line-clamp-2 text-sm text-muted-foreground">
+                      {opp.description}
                     </p>
+
+                    {opp.skills && opp.skills.length > 0 && (
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        {opp.skills.map((skill) => (
+                          <span
+                            key={skill.id}
+                            className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
+                          >
+                            {skill.name}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
-                  <Link
-                    href={`/opportunities/${opp.id}`}
-                    className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#0F766E] px-4 text-xs font-semibold text-white transition hover:bg-[#115E59]"
-                  >
-                    View &amp; Apply <ArrowRight className="size-3.5" />
-                  </Link>
-                </div>
-              </Card>
-            ))}
+                  <div className="mt-5 flex flex-col justify-between gap-3 border-t border-border/70 pt-4 sm:flex-row sm:items-center">
+                    <div className="space-y-1 text-xs text-muted-foreground">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="size-3.5" />
+                          {opp.location || "Dhaka"}
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <Calendar className="size-3.5" />
+                          {opp.isTimeBased
+                            ? formatDateTimeRange(opp.startsAt, opp.endsAt)
+                            : "Non-time-based"}
+                        </span>
+                        {durationHint && (
+                          <span className="inline-flex items-center gap-1 font-medium text-foreground">
+                            <Clock className="size-3.5 text-[#0F766E]" />~
+                            {durationHint}
+                          </span>
+                        )}
+                      </div>
+                      <p className="inline-flex flex-wrap items-center gap-1.5 font-mono text-[11px] font-medium text-foreground">
+                        <Users className="size-3.5 text-[#0F766E]" />
+                        <span>
+                          Capacity: {accepted} / {opp.capacity} spots
+                        </span>
+                        <span
+                          className={
+                            spotsLeft === 0
+                              ? "text-amber-600 dark:text-amber-400"
+                              : "text-muted-foreground"
+                          }
+                        >
+                          ({spotsLeft === 0 ? "Full" : `${spotsLeft} left`})
+                        </span>
+                      </p>
+                    </div>
+
+                    <Link
+                      href={`/opportunities/${opp.id}`}
+                      className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#0F766E] px-4 text-xs font-semibold text-white transition hover:bg-[#115E59]"
+                    >
+                      View &amp; Apply <ArrowRight className="size-3.5" />
+                    </Link>
+                  </div>
+                </Card>
+              );
+            })}
           </div>
 
           {meta && (
@@ -518,6 +622,23 @@ export function OpportunitiesClient({ user }: { user: SafeUser | null }) {
                 <FieldError message={fieldErrors.endsAt} />
               </div>
             </div>
+
+            {hasInvalidDateOrder ? (
+              <p className="text-xs font-medium text-amber-600 dark:text-amber-400">
+                End time must be later than start time.
+              </p>
+            ) : draftDurationHint ? (
+              <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Clock className="size-3.5 text-[#0F766E]" />
+                Estimated session duration:{" "}
+                <span className="font-semibold text-foreground">
+                  {draftDurationHint}
+                </span>
+                {isTimeBased
+                  ? " (used as reference for verified hours)"
+                  : ""}
+              </p>
+            ) : null}
 
             <label className="flex items-center gap-2 text-xs font-medium text-foreground">
               <input
