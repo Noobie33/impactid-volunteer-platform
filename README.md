@@ -7,6 +7,19 @@
 
 ---
 
+## Live Deployment
+
+| Service | Platform | Live URL |
+| :--- | :--- | :--- |
+| **Web Application (Frontend)** | Vercel (Next.js 16) | https://impactid-volunteer-platform.vercel.app |
+| **Sample Public Passport (No Login)** | Vercel | https://impactid-volunteer-platform.vercel.app/public/passport/cb5a43c5-5ed4-4888-b185-8957ebe7467d |
+| **REST API & Health Check** | Render (NestJS 11) + Neon PostgreSQL | https://impactid-backend.onrender.com/health |
+| **Interactive API Docs (Swagger)** | Render | https://impactid-backend.onrender.com/api/docs |
+
+> **Note:** The backend runs on Render's free tier and may take ~30–50 seconds to wake up on the first request after 15 minutes of inactivity.
+
+---
+
 ## Project Overview
 
 **ImpactID** is a full-stack, verification-based volunteer contribution tracking and Impact Passport platform built with **NestJS 11**, **Next.js 16 (App Router)**, **TypeScript**, **TypeORM**, and **PostgreSQL 18**.
