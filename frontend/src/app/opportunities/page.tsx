@@ -1,24 +1,18 @@
+import { Suspense } from "react";
+import { getServerSessionUser } from "@/lib/api-server";
 import { AdaptiveShell } from "@/components/layout/AdaptiveShell";
-import { TeammatePlaceholder } from "@/components/layout/TeammatePlaceholder";
+import { OpportunitiesClient } from "@/components/features/opportunities/OpportunitiesClient";
+import { SkeletonList } from "@/components/layout/FeedbackStates";
 
 export const dynamic = "force-dynamic";
 
-export default function OpportunitiesPlaceholderPage() {
+export default async function OpportunitiesPage() {
+  const user = await getServerSessionUser();
   return (
     <AdaptiveShell>
-      <TeammatePlaceholder
-        pageTitle="Volunteer Opportunities"
-        routePath="/opportunities"
-        ownerName="Intisar Jaman Chowdhoury"
-        studentId="23-52359-2"
-        branchName="feature/intisar-participation"
-        readyEndpoints={[
-          "GET /api/opportunities?search=&causeId=&skillId=&status=&page=",
-          "POST /api/opportunities",
-          "GET /api/causes",
-          "GET /api/skills",
-        ]}
-      />
+      <Suspense fallback={<SkeletonList rows={4} />}>
+        <OpportunitiesClient user={user} />
+      </Suspense>
     </AdaptiveShell>
   );
 }
