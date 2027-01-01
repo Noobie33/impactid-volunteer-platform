@@ -1,26 +1,18 @@
+import { Suspense } from "react";
+import { getServerSessionUser } from "@/lib/api-server";
 import { AdaptiveShell } from "@/components/layout/AdaptiveShell";
-import { TeammatePlaceholder } from "@/components/layout/TeammatePlaceholder";
+import { CommunityRequestsClient } from "@/components/features/community-requests/CommunityRequestsClient";
+import { SkeletonList } from "@/components/layout/FeedbackStates";
 
 export const dynamic = "force-dynamic";
 
-export default function CommunityRequestsPlaceholderPage() {
+export default async function CommunityRequestsPage() {
+  const user = await getServerSessionUser();
   return (
     <AdaptiveShell>
-      <TeammatePlaceholder
-        pageTitle="Community Help Requests"
-        routePath="/community-requests"
-        ownerName="Intisar Jaman Chowdhoury"
-        studentId="23-52359-2"
-        branchName="feature/intisar-participation"
-        readyEndpoints={[
-          "GET /api/community-requests",
-          "GET /api/community-requests/my",
-          "POST /api/community-requests",
-          "PATCH /api/community-requests/:id",
-          "DELETE /api/community-requests/:id",
-          "POST /api/applications",
-        ]}
-      />
+      <Suspense fallback={<SkeletonList rows={4} />}>
+        <CommunityRequestsClient user={user} />
+      </Suspense>
     </AdaptiveShell>
   );
 }
