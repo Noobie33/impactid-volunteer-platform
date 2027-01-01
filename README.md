@@ -34,12 +34,15 @@ Volunteering claims are often scattered across informal certificates, chat threa
 
 ```text
 impactid-volunteer-platform/
-├── src/                        # NestJS 11 REST API (16 modules, 14 PostgreSQL tables, global /api prefix)
-│   ├── modules/                # auth, user, organization, opportunity, community-request, application,
-│   │                           # participation, verification, fraud-flag, audit-log, admin,
-│   │                           # impact-passport, public-sharing, cause, skill, dashboard
-│   ├── database/migrations/    # Versioned TypeORM migration (synchronize: false)
-│   └── seeder.ts               # Repeatable demo dataset seeder
+├── backend/                    # NestJS 11 REST API (16 modules, 14 PostgreSQL tables, global /api prefix)
+│   ├── src/
+│   │   ├── modules/            # auth, user, organization, opportunity, community-request, application,
+│   │   │                       # participation, verification, fraud-flag, audit-log, admin,
+│   │   │                       # impact-passport, public-sharing, cause, skill, dashboard
+│   │   ├── database/migrations/# Versioned TypeORM migration (synchronize: false)
+│   │   └── seeder.ts           # Repeatable demo dataset seeder
+│   ├── package.json            # Backend dependencies & scripts (build, test, migrations, seeder)
+│   └── .env.example            # Backend environment template
 ├── frontend/                   # Next.js 16 (App Router) + React 19 + Tailwind CSS v4
 │   ├── next.config.ts          # /api/:path* rewrite fallback + standalone build output
 │   └── src/
@@ -50,7 +53,7 @@ impactid-volunteer-platform/
 │       ├── app/                # 19 App Router pages across Public, Protected Workspace & Admin Console
 │       └── components/         # Civic-Trust UI primitives, AppShell, Recharts charts, Dark Mode
 ├── docs/                       # Proposal, Feature List Excel (To fix = 0), Deployment & Defense Guides
-└── render.yaml                 # Render backend deployment blueprint
+└── render.yaml                 # Render backend deployment blueprint (rootDir: backend)
 ```
 
 ### Technology Stack
@@ -68,9 +71,10 @@ impactid-volunteer-platform/
 
 ### Step 1 — Configure & Start Backend (`http://localhost:5000`)
 ```powershell
+cd backend
 pnpm install
 Copy-Item .env.example .env
-# Update DB_PASSWORD and JWT secrets in .env
+# Update DB_PASSWORD and JWT secrets in backend/.env
 
 pnpm run migration:run
 pnpm run seeder:refresh:dev
@@ -94,7 +98,7 @@ pnpm run dev
 
 ## Seeded Demo Accounts
 
-Run `pnpm run seeder:refresh:dev` anytime to reset all queues and load these accounts:
+Run `cd backend && pnpm run seeder:refresh:dev` anytime to reset all queues and load these accounts:
 
 | Role | Email | Password |
 | :--- | :--- | :--- |
@@ -106,7 +110,7 @@ Run `pnpm run seeder:refresh:dev` anytime to reset all queues and load these acc
 
 ## Verification, Tests & Deliverables
 
-- **Backend Build & Unit Tests:** `pnpm run build` and `pnpm test` (**7 active test suites, 70+ passing tests** covering Auth, Application lifecycle, Verification hours/rules, Public Sharing privacy, Role-Aware Dashboard, Env validation, and Module/Schema scaffolding).
+- **Backend Build & Unit Tests:** `cd backend && pnpm run build && pnpm test` (**7 active test suites, 70+ passing tests** covering Auth, Application lifecycle, Verification hours/rules, Public Sharing privacy, Role-Aware Dashboard, Env validation, and Module/Schema scaffolding).
 - **Frontend Build Check:** `cd frontend && pnpm exec tsc --noEmit && pnpm run build`.
 - **Feature List Deliverable:** [docs/Group06_ImpactID_Feature_List.xlsx](docs/Group06_ImpactID_Feature_List.xlsx) (52 features across Volunteer, Organization, Admin, and Public Viewer; `To fix = 0`).
 - **Cloud Deployment Guide (Neon + Render + Vercel):** [docs/DEPLOYMENT_AND_DEFENSE_GUIDE.md](docs/DEPLOYMENT_AND_DEFENSE_GUIDE.md).

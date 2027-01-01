@@ -1,7 +1,7 @@
 # ImpactID — Local Setup, PostgreSQL Verification & Cloud Deployment Guide
 
 > **Course:** CSC4161 · Advanced Programming in Web Technology (Fall 2026–2027, Section E, Group 06)  
-> **Architecture:** NestJS 11 Backend (`d:\impactid-volunteer-platform`) + Next.js 16 Frontend (`d:\impactid-volunteer-platform\frontend`) + PostgreSQL 18
+> **Architecture:** NestJS 11 Backend (`d:\impactid-volunteer-platform\backend`) + Next.js 16 Frontend (`d:\impactid-volunteer-platform\frontend`) + PostgreSQL 18
 
 ---
 
@@ -34,11 +34,13 @@ $env:PGPASSWORD="12345"
 - If `impactid_dev` does not exist yet:
   ```powershell
   & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -h localhost -p 5432 -c "CREATE DATABASE impactid_dev;"
+  cd d:\impactid-volunteer-platform\backend
   pnpm run migration:run
   ```
 
 ### Step 4 — Seed Fresh Demo Data (Repeatable Anytime Before Defense)
 ```powershell
+cd d:\impactid-volunteer-platform\backend
 pnpm run seeder:refresh:dev
 ```
 This resets and loads realistic demo accounts, approved & pending organizations, opportunities, community requests, pending verifications, verified Impact Passport records, open fraud flags, and audit logs.
@@ -51,7 +53,7 @@ Open **two terminals** (exactly like Sir's `Frontend_Backend_Connection_Guide.do
 
 ### Terminal 1 — NestJS Backend (`http://localhost:5000`)
 ```powershell
-cd d:\impactid-volunteer-platform
+cd d:\impactid-volunteer-platform\backend
 pnpm install
 pnpm run start:dev
 ```
@@ -90,7 +92,7 @@ Everything in this repository is pre-configured for zero-code-change cloud deplo
 2. Run migrations & seed against Neon once from your terminal (or let Render's `startCommand` run `pnpm run migration:run` automatically).
 
 ### Step B — NestJS Backend on Render (`https://render.com`)
-1. Connect your GitHub repo (`Noobie33/impactid-volunteer-platform`) — Render detects [render.yaml](file:///d:/impactid-volunteer-platform/render.yaml) automatically (or create a Web Service with Root Directory `.`).
+1. Connect your GitHub repo (`Noobie33/impactid-volunteer-platform`) — Render detects [render.yaml](file:///d:/impactid-volunteer-platform/render.yaml) automatically (or create a Web Service with Root Directory `backend`).
 2. Set Environment Variables in Render:
    - `NODE_ENV=production`
    - `PORT=5000`

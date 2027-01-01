@@ -3,6 +3,7 @@ services:
     name: impactid-backend
     runtime: node
     plan: free
+    rootDir: backend
     buildCommand: pnpm install --frozen-lockfile && pnpm run build
     startCommand: pnpm run migration:run && pnpm run start:prod
     healthCheckPath: /health
