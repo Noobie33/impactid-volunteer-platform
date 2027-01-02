@@ -1,23 +1,37 @@
 import { NextResponse } from "next/server";
 import {
+  fetchWithWakeupRetry,
   getApiBaseUrl,
+  isTransientGatewayStatus,
   readJsonSafe,
   setSessionCookies,
   upstreamMessage,
+  WAKEUP_MESSAGE,
 } from "@/lib/auth-server";
+
+export const maxDuration = 60;
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const res = await fetch(`${getApiBaseUrl()}/api/auth/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-      cache: "no-store",
-    });
+    const res = await fetchWithWakeupRetry(
+      `${getApiBaseUrl()}/api/auth/login`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        cache: "no-store",
+      },
+    );
 
     const payload = (await readJsonSafe(res)) as Record<string, unknown> | null;
     if (!res.ok || !payload?.access_token) {
+      if (isTransientGatewayStatus(res.status) || (res.status >= 500 && !payload)) {
+        return NextResponse.json(
+          { message: WAKEUP_MESSAGE },
+          { status: 503 },
+        );
+      }
       return NextResponse.json(
         {
           message: upstreamMessage(
@@ -44,7 +58,7 @@ export async function POST(request: Request) {
     return response;
   } catch {
     return NextResponse.json(
-      { message: "Unable to reach authentication server. Is the backend running?" },
+      { message: WAKEUP_MESSAGE },
       { status: 503 },
     );
   }

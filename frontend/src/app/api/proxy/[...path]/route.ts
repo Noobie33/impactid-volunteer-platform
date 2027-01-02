@@ -3,10 +3,14 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   ACCESS_COOKIE,
   getApiBaseUrl,
+  isTransientGatewayStatus,
   readJsonSafe,
   REFRESH_COOKIE,
   setSessionCookies,
+  WAKEUP_MESSAGE,
 } from "@/lib/auth-server";
+
+export const maxDuration = 60;
 
 async function handleProxy(
   request: NextRequest,
@@ -89,7 +93,11 @@ async function handleProxy(
     try {
       resData = resText ? JSON.parse(resText) : null;
     } catch {
-      resData = { message: resText };
+      resData = {
+        message: isTransientGatewayStatus(upstreamRes.status)
+          ? WAKEUP_MESSAGE
+          : resText || WAKEUP_MESSAGE,
+      };
     }
 
     const response =

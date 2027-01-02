@@ -72,6 +72,37 @@ export async function readJsonSafe(response: Response): Promise<unknown> {
   }
 }
 
+export const WAKEUP_MESSAGE =
+  "The backend server is waking up from sleep. Please wait a few seconds and try again.";
+
+export function isTransientGatewayStatus(status: number): boolean {
+  return status === 502 || status === 503 || status === 504;
+}
+
+export async function fetchWithWakeupRetry(
+  url: string,
+  init: RequestInit,
+  retries = 1,
+  delayMs = 2500,
+): Promise<Response> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(url, init);
+      if (!isTransientGatewayStatus(res.status) || attempt === retries) {
+        return res;
+      }
+    } catch (err) {
+      lastError = err;
+      if (attempt === retries) {
+        throw err;
+      }
+    }
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+  }
+  throw lastError ?? new Error(WAKEUP_MESSAGE);
+}
+
 export function upstreamMessage(payload: unknown, fallback: string): string {
   if (!payload || typeof payload !== "object" || !("message" in payload)) {
     return fallback;
